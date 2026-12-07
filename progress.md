@@ -16,3 +16,19 @@
 
 ### 下一步待办
 - 执行 Agent 按 `HANDOFF.md` 中的 **Dispatch 1（Phase 0 + Phase 1）** 启动 `Longown` 工程初始化与核心领域包开发。
+
+## Session: 2026-12-08（接手项目 · Phase 0 骨架 + Phase 1 内核落地）
+
+1. **接手评估**：确认 `Longown` 目录此前只有 5 份规划文档、无代码无 Git；核实本机 Swift 6.1.2 可用、无完整 Xcode；核实 v2 原型图资产存在。用户确认完整执行 Dispatch 1、先纯本地；随后提供远端地址 `https://github.com/Rocktier/long-own.git`，已配置为 `origin`，未推送。
+2. **Phase 0 工程骨架**：
+   - `git init -b master` + `.gitignore` + 工作区 `Package.swift`；HEAD `b24ff2a`。
+   - 移植 `project.yml`：四个 Target（`LongownApp` / `LongownWidget` / `LongownTests` / `LongownUITests`）、App Group 与 iCloud 容器、URL Scheme `longown://`；`xcodegen generate` 成功。
+   - 复刻四条 workflow（`ci.yml` / `archive-check.yml` / `release.yml` / `asc-status.yml`）与六个通用脚本；删除 Deeplog 专用的一次性 `asc-fix.yml` / `asc-release.yml`。
+   - `Configuration.storekit` 改为 `com.rocktier.longown.pro`（`internalID` 待 ASC 替换）；`Localizable.xcstrings` 与 `Localizations/en.lproj` 同步一致。
+   - 建立最小可编译的 App / Widget / Tests / UITests 占位源，避免 XcodeGen 工程出现空 Target。
+3. **Phase 1 领域内核**：
+   - `LongownCore`：`OwnedItem`（含 `trackingMode` / `usageCount` / 收据与序列号预留字段）、`ItemCategory` / `ItemStatus` / `TrackingMode`；`OwnershipEngine`（购入当天计 1 天、未来日期容错、`endedAt` 封顶、`sold` 净成本、PerUse、汇总）；`MilestoneEngine`（10 档阶梯与精确天数）；`WarrantyEngine`；`CurrencyFormat`（JPY/KRW/VND 零小数）。`CoreTests` 47/47 通过。
+   - `LongownData`：`PlanLimits`（免费 10 件在役、Pro 无限）、`InMemoryItemRepository`、`WidgetSnapshot`、`CSVExporter`、`BackupCodec`（JSON 全量备份 / 合并恢复）。`DataTests` 25/25 通过。
+   - `LongownUI`：移植 8 套主题（默认 `Blue Hour`、浅色 `Sage`）、`StatBlock`、`ProgressBar`、`CostRateText`，数字统一 `.monospacedDigit()`；`swift build` 通过。
+4. **本机全量自检**：`CoreTests 47/47`、`DataTests 25/25`、`LongownUI swift build`、`xcodegen generate`、`sync_localizations.py --check`、`py_compile` 与 `bash -n` 全部通过；`git status` 干净。
+5. **下一棒**：按 `HANDOFF.md` 的 **Dispatch 2（Phase 2 App 视图层编码）** 启动视图层与分享引擎开发。
