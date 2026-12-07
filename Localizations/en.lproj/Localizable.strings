@@ -1,0 +1,9 @@
+/* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
+   不要手改这个文件：改源目录后重新跑脚本。 */
+
+"Active" = "Active";
+"Archived" = "Archived";
+"Daily Burn" = "Daily Burn";
+"Progress" = "Progress";
+"day" = "day";
+"use" = "use";
