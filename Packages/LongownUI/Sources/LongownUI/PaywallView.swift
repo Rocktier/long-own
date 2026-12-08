@@ -92,7 +92,6 @@ public struct PaywallView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
                 .foregroundStyle(theme.buttonText)
-                .disabled(product == nil)
                 .accessibilityIdentifier("paywall.buy")
 
                 Button(String(localized: "Restore Purchase")) { onRestore() }
