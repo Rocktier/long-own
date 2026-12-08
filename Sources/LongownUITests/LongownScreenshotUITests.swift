@@ -90,14 +90,18 @@ final class LongownScreenshotUITests: XCTestCase {
             return
         }
         row.tap()
-        guard waitElement(app.buttons["detail.share"]) else {
+        let detailShare = app.buttons["detail.share"]
+        guard detailShare.waitForExistence(timeout: 10) else {
             XCTFail("Detail share entry missing")
             return
         }
         Thread.sleep(forTimeInterval: 1)
         snap("03-item-detail")
 
-        app.buttons["detail.share"].tap()
+        if !detailShare.isHittable {
+            app.swipeUp()
+        }
+        detailShare.tap()
         let save = app.buttons["share.save"]
         guard save.waitForExistence(timeout: 10) else {
             XCTFail("Share studio missing")
