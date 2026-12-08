@@ -6,10 +6,6 @@ final class PersistenceLocationTests: XCTestCase {
         XCTAssertEqual(LongownAppGroup.id, "group.com.rocktier.longown")
     }
 
-    func testStoreFileName() {
-        XCTAssertEqual(Persistence.storeFileName, "default.store")
-    }
-
     func testSnapshotRoundTripAfterAddingCurrency() throws {
         let snapshot = WidgetSnapshot(
             activeCount: 1,

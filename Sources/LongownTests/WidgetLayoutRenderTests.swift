@@ -3,6 +3,7 @@ import SwiftUI
 import LongownData
 import LongownUI
 
+@MainActor
 final class WidgetLayoutRenderTests: XCTestCase {
     private var snapshot: WidgetSnapshot {
         WidgetSnapshot(
