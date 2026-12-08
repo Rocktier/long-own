@@ -37,6 +37,12 @@
    - `Single Item` 有实拍图时采用「全幅实拍背景 + 底部深色渐变压暗 + 大字数字对比」杂志级排布，同步验证 `Hide purchase price` 开启后数字与版式完美衔接。
 4. **首启破冰体验（空状态可一键加载示例）**
    - `ItemsView` 空状态除 `+ Add First Item` 外，新增次要按钮 `Load Sample Gear`（一键写入 2 件经典示例物品，如 MacBook Pro & 降噪耳机），让首次下载用户 3 秒内看懂曲线、日均降幅与分享海报，之后可一键删除。
+5. **高辨识度 UI 质感升级（纯 SwiftUI 原生实现，受 `AmbientMotion.isUITesting` 守卫）**
+   - **实拍氛围顶图 Hero（`ItemDetailView`）**：有实拍图时顶部改为模糊微光氛围底 + 圆角主图悬浮 + 超大号日均叠层排版；无图时用主题低饱和微渐变 + SF Symbol 轮廓。
+   - **机械翻页跳字 + 触感反馈**：金额与天数使用 `.contentTransition(.numericText(countsDown: true))` 配合 `.sensoryFeedback(.impact(weight: .light), trigger: ...)`（点击 `+1 Use` 或切换时生效）。
+   - **首页卡片「养成刻度环」**：每张物品卡片右侧日均价旁增加 18pt 极简细环，反映向下一里程碑推进进度；跌破 `$1.00/day` 满环点亮 `#9ED4F2` 微光。
+   - **物理「锯齿小票 / 资产吊牌」海报（`ShareStudioView`）**：用自定义 SwiftUI `Shape` 绘制锯齿边缘 + 顶部吊牌打孔 + 等宽条码装饰条，将 `Milestone Journey` 做成真实可晒的物理长期持有小票。
+   - **封面卡片缩放转场（可选增强）**：在 `ItemsView` → `ItemDetailView` 间加入 `@Namespace` + `matchedGeometryEffect`（或 iOS 18 `.navigationTransition(.zoom)` 可用性分支），确保不破坏多语言 XCUITest 元素定位。
 
 ---
 
