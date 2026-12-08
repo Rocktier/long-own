@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-08（Phase 2–4 与 Phase 6 代码完成；已推送远端、Portal/ASC 建档完成，CI 首轮编译问题修复中）
+> **更新于**：2026-12-08（代码层完成；已推送远端、Portal/ASC 建档完成；`ci.yml` 三个必跑 job 全绿，待 secrets 配置后进打包提审）
 
 ---
 
@@ -17,59 +17,45 @@
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
 | Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、基准价 $6.99，已回填 `Configuration.storekit` |
+| 云端 CI 状态 | `ci.yml` run `48001416759` **success**：`test-and-build` ✓ / `storekit-test` ✓ / `widget-compile` ✓；`screenshots` 与 `storekit-live` 为手动 job，尚未触发 |
 
 ---
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch 3 · Phase 5 推送云端首验 + Portal/ASC 建档 + 上架收口
+### Dispatch 4 · Phase 5 签名体检、打包上传与提审（代码与 CI 已就绪）
 
-> 代码层（Phase 0–4 + Phase 6）已完成。接下来按 **A（GitHub 首轮编译）→ B（Portal & ASC 建档）→ C（打包与提审）** 依次推进，每步留证再进下一步：
+> A（推送与首轮 CI）与 B（Portal/ASC 建档）均已完成。剩余为云端发包与 ASC 元数据，按 **1 → 4** 推进：
 
-#### A. 推送远端、补全 UI 测试与首轮云端 CI（先跑通代码编译）
-1. **核实 GitHub Secrets 与推送**
-   - 推送 `master` 至 `origin`（`https://github.com/Rocktier/long-own.git`）：若本机代理 `git push` 遇 502，参考 Deeplog 经验用 Git Data API 推送（保留 `scripts/*.sh`/`*.py` 权限位）。
-   - 在 GitHub Repo `Settings -> Secrets and variables -> Actions` 核实/配置与 Deeplog 同源的签发 Secrets（`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`、`P12_BASE64`/`P12_PASSWORD` 等，以 `.github/workflows/*.yml` 引用为准）。
-2. **修复首轮 iOS-only 编译问题**
-   - 推送后自动触发 `ci.yml`（`test-and-build`、`widget-compile`、`storekit-test`）。
-   - 重点排查 `Sources/LongownShared`（SwiftData `@Model` 实体、`Persistence`）与 `LongownApp` / `LongownWidget` 在 `macos-26` + Xcode 下的首次真编译报错并修绿。
-3. **替换 `Sources/LongownUITests` 占位测试**
-   - 当前 `LongownScreenshotUITests.swift`、`PaywallTapUITests.swift`、`LargeTextLayoutUITests.swift`、`SimulatorCoverageUITests.swift` 仅 ~190B 占位。
-   - 补齐真实 XCUITest：遍历 `Items` 首页、`AddItemSheet` 录入、`ItemDetailView`、`ShareStudioView`（含隐藏原价切换）、`InsightsView`、`PaywallView` 点击反馈，并输出 6.9"（1320×2868）截图 artifact。
+1. **前置：配置 GitHub Actions Secrets（用户负责）**
+   - 在 `https://github.com/Rocktier/long-own/settings/secrets/actions` 配置 `ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`，以及 workflow 引用的 P12 相关 secret。
+   - 当前 `gh secret list` 为空；未配置前 `archive-check.yml` / `release.yml` / `asc-status.yml` 不可运行。
 
-#### B. Developer Portal 与 App Store Connect 建档（使用 `ego-browser`）
-> 登录态过期或遇 2FA 时立刻 `task.handOff()` 交用户完成，绝不硬绕；操作完成后 `await task.finish({ keep: [] })`。
-1. **Developer Portal 能力开通（Certificates, Identifiers & Profiles）**
-   - 注册主 App ID：`com.rocktier.longown`；注册扩展 App ID：`com.rocktier.longown.widget`。
-   - 新建 App Group：`group.com.rocktier.longown`；新建 iCloud 容器：`iCloud.com.rocktier.longown`。
-   - **双端勾选**：为 `com.rocktier.longown` 与 `com.rocktier.longown.widget` 同时勾选 `App Groups`（关联 `group.com.rocktier.longown`）与 `iCloud`（勾选 `Include CloudKit support`，关联 `iCloud.com.rocktier.longown`）；点 `Save` 后务必点二次 **`Confirm`** 弹出框。
-   - 为 `com.rocktier.longown` 确认勾选 `In-App Purchase`。
-2. **App Store Connect 建 App 与内购商品**
-   - 新建 iOS App：名称 **`Longown - Cost Per Day Tracker`**，Bundle ID 选 `com.rocktier.longown`，SKU `com.rocktier.longown`。
-   - **Pricing and Availability**：销售地区选全球 **174/175 区（务必手动剔除中国大陆 Mainland China）**。
-   - **In-App Purchases**：新建 Non-Consumable 一次性买断商品 `com.rocktier.longown.pro`（Reference Name: `Longown Pro`），设基准价（如 `$6.99` / `$9.99`）并配置 **东南亚等发展中市场 PPP 购买力平价阶梯定价**；填写审核截图与说明后保存。
-   - **回填 `Configuration.storekit`**：从 ASC 取得 IAP 的真实 `internalID` 替换项目根目录 `Configuration.storekit` 中的占位 `"0"`，提交并跑绿 `storekit-test` 与 `storekit-live`。
+2. **签名与包体检**
+   - `gh workflow run archive-check.yml --repo Rocktier/long-own`，确认主 App 与 `.appex` 的 provisioning profile 均包含 `group.com.rocktier.longown` 与 `iCloud.com.rocktier.longown`。
 
-#### C. 签名体检、打包上传与提审验收
-1. **签名与包体检**：运行 `gh workflow run archive-check.yml`，确认主 App 与 `.appex` provisioning profile 均包含 `group.com.rocktier.longown` 与 `iCloud.com.rocktier.longown`。
-2. **正式出包上传**：运行 `gh workflow run release.yml -f build_number=1`，核实 `ARCHIVE SUCCEEDED`、`EXPORT SUCCEEDED`、`prune_api_dev_certs.py` 正常；跑 `gh workflow run asc-status.yml` 确认 `build 1 | VALID | expired=False`。
-3. **ASC 元数据与宣传图提审**：
-   - 运行 `gh workflow run ci.yml`（`workflow_dispatch`）跑通 `screenshots`（含 10 语抽查与 `ar` RTL 布局走查）与 `storekit-live`；用 `scripts/compose-store-screenshots.swift` 生成 10 张 6.9"（1320×2868）暖纸白撞色宣传图。
-   - ASC 填写 10 语商店文案（突出 Cost Per Day / 隐私无账号 / 一次性买断 / 分享海报）、隐私政策 URL、App 隐私问卷（声明无第三方追踪，数据仅存本地与 iCloud），挂入 `build 1`，选 `AFTER_APPROVAL` 提交审核。
+3. **正式出包上传**
+   - `gh workflow run release.yml --repo Rocktier/long-own -f build_number=1`，核实 `ARCHIVE SUCCEEDED`、`EXPORT SUCCEEDED`、`prune_api_dev_certs.py` 正常。
+   - `gh workflow run asc-status.yml --repo Rocktier/long-own`，确认 `build 1 | VALID | expired=False`。
+
+4. **ASC 元数据与提审**
+   - 手动触发 `gh workflow run ci.yml --repo Rocktier/long-own`（`workflow_dispatch`）跑 `screenshots`（10 语与 `ar` RTL 走查）与 `storekit-live`；逐张验收截图。
+   - 用 `scripts/compose-store-screenshots.swift` 生成 10 张 6.9"（1320×2868）宣传图（该脚本尚未移植到 Longown，需按 Deeplog 版本改写文案）。
+   - ASC 填 10 语商店文案（Cost Per Day / 隐私无账号 / 一次性买断 / 分享海报）、隐私政策 URL、App 隐私问卷（无第三方追踪，数据仅本地 + iCloud）；挂 `build 1`，选 `AFTER_APPROVAL` 提交。
    - `asc-status.yml` 二次核验 `1.0 | WAITING_FOR_REVIEW`，更新 `task_plan.md`、`progress.md` 与本文件 `Execution Receipt`。
 
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
-- Last Task: Phase 2–4 与 Phase 6 代码层（App 视图、SwiftData、StoreKit 2、WidgetKit、10 语本地化、PDF 资产导出）
-- Head Commit: `abf3673`
-- Verified Checks: `CoreTests 47/47` / `DataTests 26/26` / `LongownUI swift build` / `xcodegen generate` / `sync_localizations.py --check`（10 语 105 词条）/ `py_compile` + `bash -n`
+- Last Task: 推送远端、Portal/ASC 建档、XCUITest 补全与 CI 修绿（跨 SDK / Swift 6 / 测试定位）
+- Head Commit: `33284f4`（远端 `master`；本机因网络故障曾用 Git Data API 直推，SHA 同步待网络恢复）
+- Verified Checks: 本机 `CoreTests 47/47` / `DataTests 26/26` / `LongownUI swift build` / `xcodegen generate` / `sync_localizations.py --check`（10 语 105 词条）；云端 `ci.yml` run `48001416759` success（`test-and-build` / `storekit-test` / `widget-compile` 全绿）
 - Files Touched: `Package.swift`、`.gitignore`、`project.yml`、`Configuration.storekit`、`Packages/LongownCore/**`、`Packages/LongownData/**`、`Packages/LongownUI/**`、`Sources/{LongownApp,LongownShared,LongownWidget,LongownTests,LongownUITests}/**`、`Resources/Localizable.xcstrings`、`Localizations/en.lproj/Localizable.strings`、`.github/workflows/{ci,archive-check,release,asc-status}.yml`、`scripts/**`、`task_plan.md`
 - Open Risks / Blockers:
   1. 远端仓库为 public：不得提交任何私钥、p8/p12、ASC 凭证或真实 secret；当前仓库仅含代码与占位/公开配置。
   2. GitHub Actions `ASC_*` secrets 仍由用户在网页侧配置，未落盘；未配置前 `archive-check` / `release` / `asc-status` 不可用。
-  3. CI 首轮 iOS 编译暴露的跨 SDK 与 Swift 6 问题正逐轮修复（已修 `NSValue`、`ISO8601DateFormatter`、`@Bindable`、`@MainActor`）；需等 `ci.yml` 全绿。
+  3. `ci.yml` 三个必跑 job 已全绿；`screenshots` / `storekit-live` 仅手动触发，尚未验收。
   4. 本机 git 与远端曾因网络故障改用 Git Data API 推送，本地 HEAD 与远端 SHA 可能不一致；网络恢复后需 `git fetch origin && git reset --hard origin/master` 同步。
   5. IAP 的 PPP 分区定价尚未手工细化（当前沿用 Apple 自动换算）；提审前需复核东南亚价格。
 

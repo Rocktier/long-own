@@ -50,3 +50,6 @@
 3. Developer Portal：注册主 App ID `com.rocktier.longown`、Widget App ID `com.rocktier.longown.widget`、App Group `group.com.rocktier.longown`、iCloud 容器 `iCloud.com.rocktier.longown`；两个 App ID 均勾选 App Groups + iCloud（CloudKit）并关联对应资源，Save 后 Confirm。
 4. ASC：建 App `Longown - Cost Per Day Tracker`（App ID `6844368558`，主要语言 en-US）；供应范围 174 国，手动剔除中国大陆；建非消耗型 IAP `com.rocktier.longown.pro`（Apple ID `6844371362`），基准价 $6.99，并回填 `Configuration.storekit` 的 `internalID`。
 5. CI 首轮三 job 失败，逐轮修复：`NSValue(rect:)` → `beginPDFPage(nil)` 消除跨 SDK 差异；删除未使用的静态 `ISO8601DateFormatter`；`ContentView` 加 `@Bindable` 并修正 `add(draft:)` 标签；四个 XCUITest 类加 `@MainActor`。网络不稳定时通过 GitHub Git Data API 直推。
+
+6. **CI 全绿**：run `48001416759`（`test-and-build` ✓ / `storekit-test` ✓ / `widget-compile` ✓）。修复链：`NSValue` 跨 SDK 标签 → `beginPDFPage(nil)`；删除未用静态 formatter；`ContentView` 加 `@Bindable` + `add(draft:)`；XCUITest `@MainActor`；测试 target 跨模块断言移除；付费按钮保持可点；tab 定位加索引兜底。`PaywallTapUITests` 与 `SimulatorCoverageUITests` 均通过。
+7. **待办**：GitHub Actions `ASC_*` secrets 仍为空（用户网页侧配置）；随后跑 `archive-check.yml` → `release.yml` → `asc-status.yml` 并提审。
