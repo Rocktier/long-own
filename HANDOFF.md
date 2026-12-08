@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-08（代码层完成；已推送远端、Portal/ASC 建档完成；`ci.yml` 三个必跑 job 全绿，待 secrets 配置后进打包提审）
+> **更新于**：2026-12-08 23:54（代码层就绪，Portal/ASC 已建档；run `48004785558` 4/5 ✅，`screenshots` 唯一报错 `Share studio missing`；待完成 `Dispatch 3.5` 亮点升级 + 修复截图测试）
 
 ---
 
@@ -17,7 +17,7 @@
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
 | Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、基准价 $6.99，已回填 `Configuration.storekit` |
-| 云端 CI 状态 | `ci.yml` run `48001416759` **success**：`test-and-build` ✓ / `storekit-test` ✓ / `widget-compile` ✓；`screenshots` 与 `storekit-live` 为手动 job，尚未触发 |
+| 云端 CI 状态 | `ci.yml` run `48001416759` 3/3 ✅；手动 5-job run `48004785558`：**`test-and-build` ✓ / `widget-compile` ✓ / `storekit-test` ✓ / `storekit-live` ✓**，`screenshots` ❌（`LongownScreenshotUITests.swift:102` 报 `Share studio missing`） |
 
 ---
 
@@ -25,7 +25,10 @@
 
 ### Dispatch 3.5 · 产品亮点与分享体验打磨（先于发包前执行，消除「普通计算器感」）
 
-> **当前诊断**：工程与 CI 骨架完整，但功能表现偏「冷冰冰的表格计算器」，缺情绪记忆点与强分享冲击力；且 [ShareStudioView.swift](file:///Users/danglei/Documents/vibe%20coding/iOS/Longown/Packages/LongownUI/Sources/LongownUI/ShareStudioView.swift) 第 77–80 行存在 `3:4` 与 `9:16` 标签绑定反转 Bug（`tall=true` 时画框为 `270×480` 即 `9:16`，tag 却标为 `3:4`）。趁尚未配置 Secrets 打包前完成以下 4 项高光升级：
+> **当前诊断**：工程与 CI 骨架完整，但功能表现偏「冷冰冰的表格计算器」，缺情绪记忆点与强分享冲击力；且 `Packages/LongownUI/Sources/LongownUI/ShareStudioView.swift` 第 77–80 行存在 `3:4` 与 `9:16` 标签绑定反转 Bug（`tall=true` 时画框为 `270×480` 即 `9:16`，tag 却标为 `3:4`）。趁尚未配置 Secrets 打包前完成以下 **0 → 6** 项工作：
+
+0. **修复 `screenshots` 唯一报错（run `48004785558`）**
+   - 排查并修复 `Sources/LongownUITests/LongownScreenshotUITests.swift:102` 报错 `Share studio missing`（确认 `ItemDetailView` / 分享入口按钮与 `ShareStudioView` 元素定位及转场/滚动可达性）。
 
 1. **修 Bug + 正向情绪核心指标（Items 首页）**
    - 修复 `ShareStudioView` 的 `3:4` / `9:16` 宽高比 tag 反转问题。
