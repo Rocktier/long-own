@@ -1,6 +1,7 @@
 import XCTest
 
 /// Smoke coverage of the three main tabs before every release build.
+@MainActor
 final class SimulatorCoverageUITests: XCTestCase {
     private let app = XCUIApplication()
 

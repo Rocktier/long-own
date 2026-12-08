@@ -2,6 +2,7 @@ import XCTest
 
 /// Dynamic Type walkthrough. The override is injected via -uiTestDynamicType;
 /// production always follows the user's system setting.
+@MainActor
 final class LargeTextLayoutUITests: XCTestCase {
     private let app = XCUIApplication()
 

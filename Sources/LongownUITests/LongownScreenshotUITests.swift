@@ -3,6 +3,7 @@ import XCTest
 /// CI screenshot walkthrough. All navigation uses accessibilityIdentifier so the
 /// same flow works in every locale (including ar RTL). Screenshots are written to
 /// TEST_RUNNER_SCREENSHOTS_DIR (set by ci.yml), falling back to /tmp/longown-shots.
+@MainActor
 final class LongownScreenshotUITests: XCTestCase {
     private let app = XCUIApplication()
 

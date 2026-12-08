@@ -2,6 +2,7 @@ import XCTest
 
 /// Verifies the buy button is reachable and produces observable feedback.
 /// This does NOT prove a purchase happened — sandbox purchase needs a real device.
+@MainActor
 final class PaywallTapUITests: XCTestCase {
     private let app = XCUIApplication()
 

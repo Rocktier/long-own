@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 import LongownCore
 import LongownData
 import LongownUI
@@ -14,6 +15,7 @@ struct ContentView: View {
     private var theme: Theme { themeController.resolve(for: systemScheme) }
 
     var body: some View {
+        @Bindable var model = model
         TabView { tabContent }
             .tint(theme.accent)
             .environment(\.theme, theme)
@@ -150,7 +152,7 @@ struct ContentView: View {
                     try? await model.setPhoto(data, for: updated.id)
                 }
             } else {
-                await model.add(draft)
+                await model.add(draft: draft)
             }
             model.editingItem = nil
             model.showingAdd = false
