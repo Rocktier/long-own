@@ -16,7 +16,7 @@ public enum PDFAssetExporter {
         guard let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else { return nil }
         for image in pages {
             let pageBox = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)
-            context.beginPDFPage([kCGPDFContextMediaBox: NSValue(cgRect: pageBox)] as CFDictionary)
+            context.beginPDFPage(nil)
             context.draw(image, in: pageBox)
             context.endPDFPage()
         }
