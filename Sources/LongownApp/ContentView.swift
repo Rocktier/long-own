@@ -10,8 +10,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
 
     @State private var sellItem: OwnedItem?
-    @State private var showingPaywall = false
-
+    
     private var theme: Theme { themeController.resolve(for: systemScheme) }
 
     var body: some View {
@@ -41,7 +40,7 @@ struct ContentView: View {
             }
             .sheet(item: $model.exportFile) { ShareLink(item: $0.url) }
             .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
-            .sheet(isPresented: $showingPaywall) { paywall }
+            .sheet(isPresented: $model.showingPaywall) { paywall }
             .alert(String(localized: "Unable to save"), isPresented: Binding(
                 get: { model.limitMessage != nil },
                 set: { if !$0 { model.limitMessage = nil } }
@@ -80,7 +79,10 @@ struct ContentView: View {
                 onSelect: { model.selectedItem = $0 }
             )
         }
-        .tabItem { Label(String(localized: "Items"), systemImage: "square.stack") }
+        .tabItem {
+            Label(String(localized: "Items"), systemImage: "square.stack")
+                .accessibilityIdentifier("tab.items")
+        }
 
         NavigationStack {
             InsightsView(
@@ -89,7 +91,10 @@ struct ContentView: View {
                 currencyCode: model.currencyCode
             )
         }
-        .tabItem { Label(String(localized: "Insights"), systemImage: "chart.bar") }
+        .tabItem {
+            Label(String(localized: "Insights"), systemImage: "chart.bar")
+                .accessibilityIdentifier("tab.insights")
+        }
 
         NavigationStack {
             SettingsView(
@@ -101,10 +106,13 @@ struct ContentView: View {
                 onExportCSV: { model.exportCSV() },
                 onExportJSON: { model.exportJSON() },
                 onExportPDF: { model.exportPDF() },
-                onPro: { showingPaywall = true }
+                onPro: { model.showingPaywall = true }
             )
         }
-        .tabItem { Label(String(localized: "Settings"), systemImage: "gearshape") }
+        .tabItem {
+            Label(String(localized: "Settings"), systemImage: "gearshape")
+                .accessibilityIdentifier("tab.settings")
+        }
     }
 
     @ViewBuilder
@@ -151,7 +159,7 @@ struct ContentView: View {
 
     private func reachedLimit() {
         model.limitMessage = String(localized: "Free plan holds 10 active items. Archive one or unlock Pro.")
-        showingPaywall = true
+        model.showingPaywall = true
     }
 
     @ViewBuilder

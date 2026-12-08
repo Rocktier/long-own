@@ -126,6 +126,7 @@ public struct AddItemSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Save")) { save() }
                         .disabled(!canSubmit)
+                        .accessibilityIdentifier("add.save")
                 }
             }
         }
@@ -163,10 +164,12 @@ public struct AddItemSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle(String(localized: "Basics"))
                 TextField(String(localized: "Name"), text: $name)
+                    .accessibilityIdentifier("add.name")
                     #if os(iOS)
                     .textFieldStyle(.roundedBorder)
                     #endif
                 TextField(String(localized: "Price"), text: $priceText)
+                    .accessibilityIdentifier("add.price")
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     .textFieldStyle(.roundedBorder)

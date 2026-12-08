@@ -1,8 +1,137 @@
 import XCTest
 
-/// Placeholder for Phase 4 App Store screenshot walkthrough.
+/// CI screenshot walkthrough. All navigation uses accessibilityIdentifier so the
+/// same flow works in every locale (including ar RTL). Screenshots are written to
+/// TEST_RUNNER_SCREENSHOTS_DIR (set by ci.yml), falling back to /tmp/longown-shots.
 final class LongownScreenshotUITests: XCTestCase {
-    func testPlaceholder() {
-        XCTAssertTrue(true)
+    private let app = XCUIApplication()
+
+    private var shotsDir: URL {
+        let env = ProcessInfo.processInfo.environment
+        let base = env["TEST_RUNNER_SCREENSHOTS_DIR"]
+            ?? env["SCREENSHOTS_DIR"]
+            ?? "/tmp/longown-shots"
+        return URL(fileURLWithPath: base)
+    }
+
+    private var language: String {
+        let env = ProcessInfo.processInfo.environment
+        return env["TEST_RUNNER_SCREENSHOT_LANGUAGE"]
+            ?? env["SCREENSHOT_LANGUAGE"]
+            ?? ""
+    }
+
+    override func setUpWithError() throws {
+        try? FileManager.default.createDirectory(at: shotsDir, withIntermediateDirectories: true)
+        continueAfterFailure = true
+    }
+
+    @discardableResult
+    private func snap(_ name: String) -> Data {
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        let prefix = language.isEmpty ? "" : language + "-"
+        try? png.write(to: shotsDir.appendingPathComponent("\(prefix)\(name).png"))
+        return png
+    }
+
+    private func waitElement(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        element.waitForExistence(timeout: timeout) && element.isHittable
+    }
+
+    private func dismissSystemAlerts() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for candidate in [app, springboard] where candidate.alerts.firstMatch.exists {
+            let buttons = candidate.alerts.firstMatch.buttons
+            if buttons.count > 0 {
+                buttons.element(boundBy: buttons.count - 1).tap()
+            }
+        }
+    }
+
+    func testCaptureAllScreens() throws {
+        let locale = language.isEmpty ? "en" : language
+        app.launchArguments = [
+            "-uiTestSeed",
+            "-AppleLanguages", "(\(locale))",
+            "-AppleLocale", locale == "en" ? "en_US" : locale,
+        ]
+        app.launch()
+        dismissSystemAlerts()
+
+        guard waitElement(app.buttons["tab.items"]) else {
+            print("=== ITEMS MISSING · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Items tab never appeared")
+            return
+        }
+        Thread.sleep(forTimeInterval: 1)
+        snap("01-items")
+
+        // Add sheet
+        app.buttons["items.add"].tap()
+        guard waitElement(app.textFields["add.name"]) else {
+            XCTFail("Add sheet did not open")
+            return
+        }
+        snap("02-add-sheet")
+        app.buttons["Cancel"].tap()
+
+        // Item detail → share templates
+        let row = app.buttons.matching(identifier: "item.row.").firstMatch
+        guard waitElement(row) else {
+            XCTFail("Seeded item row missing")
+            return
+        }
+        row.tap()
+        guard waitElement(app.buttons["detail.share"]) else {
+            XCTFail("Detail share entry missing")
+            return
+        }
+        Thread.sleep(forTimeInterval: 1)
+        snap("03-item-detail")
+
+        app.buttons["detail.share"].tap()
+        guard waitElement(app.buttons["share.save"]) else {
+            XCTFail("Share studio missing")
+            return
+        }
+        Thread.sleep(forTimeInterval: 1)
+        snap("04-share-single")
+
+        app.switches["share.hidePrice"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        snap("05-share-private")
+
+        let format = app.segmentedControls["share.format"]
+        if format.exists {
+            format.buttons.element(boundBy: 1).tap()
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+        snap("06-share-tall")
+
+        app.buttons["share.close"].tap()
+
+        // Archived segment
+        let filter = app.segmentedControls["items.filter"]
+        if waitElement(filter) {
+            filter.buttons.element(boundBy: 1).tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            snap("07-archived")
+            filter.buttons.element(boundBy: 0).tap()
+        }
+
+        app.buttons["tab.insights"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        snap("08-insights")
+
+        app.buttons["tab.settings"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        snap("09-settings")
+
+        app.buttons["settings.pro"].tap()
+        if waitElement(app.buttons["paywall.buy"]) {
+            Thread.sleep(forTimeInterval: 0.5)
+            snap("10-paywall")
+        }
     }
 }

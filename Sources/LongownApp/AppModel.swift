@@ -25,6 +25,7 @@ final class AppModel {
     }
 
     var showingAdd = false
+    var showingPaywall = false
     var editingItem: OwnedItem?
     var selectedItem: OwnedItem?
     var shareTemplate: ShareTemplate?
@@ -136,6 +137,25 @@ final class AppModel {
         } catch {
             limitMessage = String(localized: "Could not delete the item. Please try again.")
         }
+    }
+
+    /// Deterministic demo data for CI screenshot walkthroughs.
+    func seedDemoIfNeeded() async {
+        guard items.isEmpty else { return }
+        let now = Date()
+        let day: TimeInterval = 86_400
+        let demos = [
+            OwnedItem(name: "Laptop", category: .tech, price: 1299,
+                      purchasedAt: now.addingTimeInterval(-400 * day),
+                      note: "Daily workhorse"),
+            OwnedItem(name: "Wool Coat", category: .clothing, price: 280,
+                      purchasedAt: now.addingTimeInterval(-800 * day)),
+            OwnedItem(name: "Old Camera", category: .tech, price: 450,
+                      purchasedAt: now.addingTimeInterval(-1200 * day),
+                      status: .retired, endedAt: now.addingTimeInterval(-100 * day)),
+        ]
+        for item in demos { try? await repository.add(item) }
+        await load()
     }
 
     func exportCSV() {

@@ -72,6 +72,7 @@ public struct SettingsView: View {
                     Button { onExportPDF() } label: {
                         Label(String(localized: "Export PDF Inventory"), systemImage: "doc.text")
                     }
+                    .accessibilityIdentifier("settings.export.pdf")
                 } header: {
                     SectionTitle(String(localized: "Data"))
                 } footer: {
@@ -86,6 +87,7 @@ public struct SettingsView: View {
                         Button { onPro() } label: {
                             Label(String(localized: "Unlock Pro — one-time"), systemImage: "sparkles")
                         }
+                        .accessibilityIdentifier("settings.pro")
                     }
                 } header: {
                     SectionTitle(String(localized: "Longown Pro"))

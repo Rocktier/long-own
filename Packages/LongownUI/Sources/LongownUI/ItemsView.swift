@@ -79,6 +79,7 @@ public struct ItemsView: View {
                     Text(String(localized: "Archived")).tag(Filter.archived)
                 }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("items.filter")
 
                 if visible.isEmpty {
                     CardSurface {

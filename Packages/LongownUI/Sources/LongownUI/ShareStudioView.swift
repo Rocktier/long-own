@@ -24,6 +24,7 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Identifiable {
 /// restrained brand mark. No price shaming, no countdown.
 public struct ShareStudioView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
 
     private let items: [OwnedItem]
     private let summary: OwnershipSummary
@@ -71,12 +72,14 @@ public struct ShareStudioView: View {
 
                 Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
                     .font(.subheadline)
+                    .accessibilityIdentifier("share.hidePrice")
 
                 Picker(String(localized: "Format"), selection: $tall) {
                     Text("3:4").tag(true)
                     Text("9:16").tag(false)
                 }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("share.format")
 
                 Button { render() } label: {
                     Label(String(localized: "Save Sharing Card"), systemImage: "square.and.arrow.down")
@@ -91,6 +94,10 @@ public struct ShareStudioView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
+        .toolbar {
+            Button(String(localized: "Close")) { dismiss() }
+                .accessibilityIdentifier("share.close")
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

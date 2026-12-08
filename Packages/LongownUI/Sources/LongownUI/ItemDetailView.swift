@@ -125,12 +125,14 @@ public struct ItemDetailView: View {
                         }
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
+                        .accessibilityIdentifier("detail.retire")
                         Button { onSold() } label: {
                             Label(String(localized: "Mark Sold"), systemImage: "dollarsign.circle")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
+                        .accessibilityIdentifier("detail.sold")
                     }
                 }
 
