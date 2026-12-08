@@ -78,7 +78,8 @@ struct ContentView: View {
                 photos: model.photos,
                 onFilter: { model.filter = $0 },
                 onAdd: { model.showingAdd = true },
-                onSelect: { model.selectedItem = $0 }
+                onSelect: { model.selectedItem = $0 },
+                onLoadSamples: { Task { await model.loadSampleItems() } }
             )
         }
         .tabItem {

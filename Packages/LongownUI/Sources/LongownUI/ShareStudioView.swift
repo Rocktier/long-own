@@ -25,6 +25,7 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Identifiable {
 public struct ShareStudioView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let items: [OwnedItem]
     private let summary: OwnershipSummary
@@ -35,6 +36,8 @@ public struct ShareStudioView: View {
     @State private var template: ShareTemplate
     @State private var hidePrice = false
     @State private var tall = true
+    /// 手指拖动位移（clamp ±120）→ ±6° 3D 微倾，松手 spring 回正。
+    @State private var tilt: CGSize = .zero
 
     public init(
         items: [OwnedItem],
@@ -67,16 +70,53 @@ public struct ShareStudioView: View {
 
                 poster
                     .frame(width: tall ? 270 : 270, height: tall ? 480 : 360)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay {
+                        // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
+                        if !reduceMotion {
+                            LinearGradient(
+                                colors: [.white.opacity(0), .white.opacity(0.08), .white.opacity(0)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                            .offset(x: tilt.width * 1.4, y: tilt.height * 1.4)
+                            .allowsHitTesting(false)
+                        }
+                    }
+                    .clipShape(posterClipShape)
                     .shadow(radius: 8)
+                    .rotation3DEffect(
+                        .degrees(reduceMotion ? 0 : degrees(tilt.width)),
+                        axis: (x: 0, y: 1, z: 0),
+                        perspective: 0.5
+                    )
+                    .rotation3DEffect(
+                        .degrees(reduceMotion ? 0 : degrees(-tilt.height)),
+                        axis: (x: 1, y: 0, z: 0),
+                        perspective: 0.5
+                    )
+                    .gesture(
+                        DragGesture()
+                            .onChanged { value in
+                                guard !reduceMotion else { return }
+                                tilt = CGSize(
+                                    width: max(-120, min(120, value.translation.width)),
+                                    height: max(-120, min(120, value.translation.height))
+                                )
+                            }
+                            .onEnded { _ in
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                                    tilt = .zero
+                                }
+                            }
+                    )
 
                 Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
                     .font(.subheadline)
                     .accessibilityIdentifier("share.hidePrice")
 
                 Picker(String(localized: "Format"), selection: $tall) {
-                    Text("3:4").tag(true)
-                    Text("9:16").tag(false)
+                    Text("3:4").tag(false)
+                    Text("9:16").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("share.format")
@@ -103,6 +143,16 @@ public struct ShareStudioView: View {
         #endif
     }
 
+    private var posterClipShape: AnyShape {
+        template == .milestoneJourney
+            ? AnyShape(ReceiptShape(teeth: 12, toothDepth: 8))
+            : AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func degrees(_ translation: CGFloat) -> Double {
+        Double(max(-6, min(6, translation / 20)))
+    }
+
     @ViewBuilder
     private var poster: some View {
         Group {
@@ -116,6 +166,59 @@ public struct ShareStudioView: View {
     }
 
     private var singlePoster: some View {
+        Group {
+            if let item = featured,
+               let data = photos[item.id],
+               let cgImage = Self.decode(data) {
+                fullBleedPoster(item: item, cgImage: cgImage)
+            } else {
+                plainSinglePoster
+            }
+        }
+    }
+
+    private func fullBleedPoster(item: OwnedItem, cgImage: CGImage) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            Image(decorative: cgImage, scale: 1)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.15), .black.opacity(0.85)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            VStack(alignment: .leading, spacing: 8) {
+                Text(item.name)
+                    .font(.title3.weight(.semibold))
+                    .lineLimit(2)
+                CostRateText(
+                    rate: OwnershipEngine.effectiveCost(of: item),
+                    currencyCode: currencyCode,
+                    style: .system(size: 38, weight: .bold),
+                    size: 38
+                )
+                Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
+                    .font(.caption)
+                    .opacity(0.8)
+                if !hidePrice {
+                    Text(CurrencyFormat.string(item.price, code: currencyCode))
+                        .font(.caption)
+                        .opacity(0.7)
+                        .monospacedDigit()
+                }
+                brandMark
+                    .opacity(0.85)
+            }
+            .foregroundStyle(.white)
+            .padding(20)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .background(theme.background)
+    }
+
+    private var plainSinglePoster: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(String(localized: "Cost Per Day"))
             Spacer()
@@ -176,13 +279,41 @@ public struct ShareStudioView: View {
                 Text(String(format: NSLocalizedString("%lld days of ownership", comment: ""), OwnershipEngine.daysHeld(of: item)))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text(String(
+                    format: NSLocalizedString("%@ down from Day 1", comment: ""),
+                    Self.percentText(1 - OwnershipEngine.effectiveCost(of: item) / max(item.price, 1e-9))
+                ))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .monospacedDigit()
+                if OwnershipEngine.effectiveCost(of: item) < 1 {
+                    Text(String(
+                        format: NSLocalizedString("Under %@ / day", comment: ""),
+                        CurrencyFormat.string(1, code: currencyCode)
+                    ))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                }
             }
             Spacer()
+            barcode
             brandMark
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(theme.background)
+        // 小票底：锯齿轮廓画在自身上下两侧，导出 JPEG 时不依赖裁剪透明度。
+        .background {
+            ZStack(alignment: .top) {
+                theme.background
+                ReceiptShape(teeth: 12, toothDepth: 9)
+                    .fill(theme.foreground.opacity(0.05))
+                Circle()
+                    .fill(theme.background)
+                    .frame(width: 12, height: 12)
+                    .overlay(Circle().stroke(theme.foreground.opacity(0.18), lineWidth: 1))
+                    .padding(.top, 7)
+            }
+        }
         .foregroundStyle(theme.foreground)
     }
 
@@ -220,6 +351,33 @@ public struct ShareStudioView: View {
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
             .kerning(0.5)
+    }
+
+    /// 小票底部条码装饰：固定宽度序列，不随数据变化，纯装饰。
+    private var barcode: some View {
+        let widths: [CGFloat] = [1.5, 3, 1, 2, 4, 1, 2.5, 1, 3, 1.5, 2, 1]
+        return HStack(spacing: 2) {
+            ForEach(widths.indices, id: \.self) { index in
+                Rectangle()
+                    .fill(theme.foreground.opacity(0.32))
+                    .frame(width: widths[index], height: 16)
+            }
+        }
+        .padding(.bottom, 6)
+        .accessibilityHidden(true)
+    }
+
+    private static func decode(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    private static func percentText(_ fraction: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .percent
+        formatter.maximumFractionDigits = 1
+        formatter.minimumFractionDigits = 1
+        return formatter.string(from: NSNumber(value: max(0, min(1, fraction)))) ?? "0%"
     }
 
     private func render() {

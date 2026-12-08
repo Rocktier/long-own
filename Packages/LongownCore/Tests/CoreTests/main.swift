@@ -202,4 +202,24 @@ do {
     TestRunner.check(usd.contains("1,234") && usd.contains("50"), "USD grouped with 2 fractions: \(usd)")
 }
 
+// MARK: - Daily cost drop
+
+do {
+    print("[DailyCostDrop]")
+    let laptop = OwnedItem(name: "Laptop", price: 1000, purchasedAt: jan1)
+    let now = daysLater(jan1, 99)
+    let today = OwnershipEngine.summary(of: [laptop], at: now, calendar: utcCalendar).dailyBurn
+    let yesterday = OwnershipEngine.summary(of: [laptop], at: daysLater(now, -1), calendar: utcCalendar).dailyBurn
+    let drop = OwnershipEngine.dailyCostDrop(of: [laptop], at: now, calendar: utcCalendar)
+    TestRunner.check(abs(drop - (yesterday - today)) < 1e-9, "drop equals yesterday minus today")
+    TestRunner.check(drop > 0, "holding one more day lowers daily cost")
+    TestRunner.check(OwnershipEngine.dailyCostDrop(of: [], at: now, calendar: utcCalendar) == 0, "empty set no drop")
+
+    let fresh = OwnedItem(name: "Fresh", price: 500, purchasedAt: now)
+    TestRunner.check(
+        OwnershipEngine.dailyCostDrop(of: [fresh], at: now, calendar: utcCalendar) == 0,
+        "day-one item clamps to no negative drop"
+    )
+}
+
 TestRunner.finish()

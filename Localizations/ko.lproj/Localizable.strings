@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "1일차 대비 %@ 감소";
+"%@ less than yesterday" = "어제보다 %@ 적음";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld개의 사용 중 항목";
 "%lld days held" = "%lld일 보유";
@@ -27,12 +29,14 @@
 "Close" = "닫기";
 "Collection Snapshot" = "컬렉션 스냅샷";
 "Confirm" = "확인";
+"Cost Decay" = "비용 감소";
 "Cost Per Day" = "일일 비용";
 "Could not delete the item. Please try again." = "항목을 삭제할 수 없습니다. 다시 시도해 주세요.";
 "Could not save the item. Please try again." = "항목을 저장할 수 없습니다. 다시 시도해 주세요.";
 "Could not update the item. Please try again." = "항목을 업데이트할 수 없습니다. 다시 시도해 주세요.";
 "Currency" = "통화";
 "Daily Burn" = "일일 비용";
+"Daily Cost" = "일일 비용";
 "Data" = "데이터";
 "Day 1 → Today" = "1일차 → 오늘";
 "Days Held" = "보유 일수";
@@ -41,6 +45,7 @@
 "Edit" = "편집";
 "Export CSV" = "CSV 내보내기";
 "Export JSON Backup" = "JSON 백업 내보내기";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "필터";
 "Format" = "형식";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "무료 버전은 10개까지입니다. 보관하거나 Pro를 잠금 해제하세요.";
@@ -52,6 +57,7 @@
 "Items Active" = "사용 중 항목 수";
 "Items Archived" = "보관된 항목 수";
 "Keep the things you love. Watch them cost less every day." = "좋아하는 물건, 매일 더 저렴해지는 모습을 지켜보세요.";
+"Load Sample Gear" = "샘플 불러오기";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "사용 종료로 표시";
 "Mark Sold" = "판매 완료로 표시";
@@ -95,6 +101,7 @@
 "Theme" = "테마";
 "Total Held" = "보유 합계";
 "Unable to save" = "저장할 수 없음";
+"Under %@ / day" = "%@ / 일 미만";
 "Unlimited active items" = "사용 중 항목 무제한";
 "Unlock Pro — one-time" = "Pro 잠금 해제 — 한 번 구매";
 "Warranty" = "보증";

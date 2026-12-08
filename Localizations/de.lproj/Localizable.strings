@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "%@ weniger als Tag 1";
+"%@ less than yesterday" = "%@ weniger als gestern";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld aktive Gegenstände";
 "%lld days held" = "%lld Tage gehalten";
@@ -27,12 +29,14 @@
 "Close" = "Schließen";
 "Collection Snapshot" = "Sammlungsübersicht";
 "Confirm" = "Bestätigen";
+"Cost Decay" = "Kostenverfall";
 "Cost Per Day" = "Kosten pro Tag";
 "Could not delete the item. Please try again." = "Gegenstand konnte nicht gelöscht werden. Bitte erneut versuchen.";
 "Could not save the item. Please try again." = "Gegenstand konnte nicht gespeichert werden. Bitte erneut versuchen.";
 "Could not update the item. Please try again." = "Gegenstand konnte nicht aktualisiert werden. Bitte erneut versuchen.";
 "Currency" = "Währung";
 "Daily Burn" = "Tägliche Kosten";
+"Daily Cost" = "Kosten pro Tag";
 "Data" = "Daten";
 "Day 1 → Today" = "Tag 1 → Heute";
 "Days Held" = "Tage gehalten";
@@ -41,6 +45,7 @@
 "Edit" = "Bearbeiten";
 "Export CSV" = "CSV exportieren";
 "Export JSON Backup" = "JSON-Sicherung exportieren";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "Filtern";
 "Format" = "Format";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Kostenlos 10 aktive Gegenstände. Archivieren oder Pro freischalten.";
@@ -52,6 +57,7 @@
 "Items Active" = "Aktive Gegenstände";
 "Items Archived" = "Archivierte Gegenstände";
 "Keep the things you love. Watch them cost less every day." = "Dinge behalten, die man liebt — jeden Tag ein bisschen günstiger.";
+"Load Sample Gear" = "Beispiel laden";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Als beendet markieren";
 "Mark Sold" = "Als verkauft markieren";
@@ -95,6 +101,7 @@
 "Theme" = "Design";
 "Total Held" = "Gesamtbesitz";
 "Unable to save" = "Speichern nicht möglich";
+"Under %@ / day" = "Unter %@ / Tag";
 "Unlimited active items" = "Unbegrenzt aktive Gegenstände";
 "Unlock Pro — one-time" = "Pro freischalten — einmalig";
 "Warranty" = "Garantie";

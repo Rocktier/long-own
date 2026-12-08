@@ -46,6 +46,12 @@ T = {
     "Could not update the item. Please try again.": ("无法更新物品，请重试。", "無法更新物品，請重試。", "アイテムを更新できませんでした。もう一度お試しください。", "항목을 업데이트할 수 없습니다. 다시 시도해 주세요.", "Gegenstand konnte nicht aktualisiert werden. Bitte erneut versuchen.", "No se pudo actualizar el artículo. Inténtelo de nuevo.", "Não foi possível atualizar o item. Tente novamente.", "Impossible de mettre à jour l'article. Réessayez."),
     "Currency": ("货币", "貨幣", "通貨", "통화", "Währung", "Moneda", "Moeda", "Devise"),
     "Daily Burn": ("每日摊销", "每日攤銷", "1日あたりの費用", "일일 비용", "Tägliche Kosten", "Coste diario", "Gasto diário", "Coût quotidien"),
+    "Daily Cost": ("日均成本", "日均成本", "1日あたりのコスト", "일일 비용", "Kosten pro Tag", "Costo por día", "Custo por dia", "Coût par jour"),
+    "%@ less than yesterday": ("比昨天少 %@", "比昨天少 %@", "昨日より %@ 少ない", "어제보다 %@ 적음", "%@ weniger als gestern", "%@ menos que ayer", "%@ menos que ontem", "%@ de moins qu'hier"),
+    "Cost Decay": ("成本衰减", "成本衰減", "コスト減衰", "비용 감소", "Kostenverfall", "Decaimiento del costo", "Queda do custo", "Décroissance du coût"),
+    "%@ down from Day 1": ("较第 1 天下降 %@", "較第 1 天下降 %@", "1 日目から %@ 低下", "1일차 대비 %@ 감소", "%@ weniger als Tag 1", "%@ menos que el día 1", "%@ menos que o dia 1", "%@ de moins que le jour 1"),
+    "Load Sample Gear": ("加载示例物品", "載入範例物品", "サンプルを読み込む", "샘플 불러오기", "Beispiel laden", "Cargar ejemplo", "Carregar exemplo", "Charger un exemple"),
+    "Under %@ / day": ("低于 %@ / 天", "低於 %@ / 天", "%@ / 日未満", "%@ / 일 미만", "Unter %@ / Tag", "Menos de %@ / día", "Abaixo de %@ / dia", "Moins de %@ / jour"),
     "Data": ("数据", "資料", "データ", "데이터", "Daten", "Datos", "Dados", "Données"),
     "Day 1 → Today": ("第 1 天 → 今天", "第 1 天 → 今天", "1 日目 → 今日", "1일차 → 오늘", "Tag 1 → Heute", "Día 1 → Hoy", "Dia 1 → Hoje", "Jour 1 → Aujourd'hui"),
     "Days Held": ("持有天数", "持有天數", "保有日数", "보유 일수", "Tage gehalten", "Días de uso", "Dias de posse", "Jours détenus"),
@@ -137,6 +143,9 @@ AR = {
     "Mark Sold": "بيع", "Days Held": "أيام الاحتفاظ", "Net Cost": "صافي التكلفة",
     "Private home inventory — generated on device": "قائمة أصول خاصة — تُنشأ على الجهاز",
     "Serial": "رقم المسلسل",
+    "Daily Cost": "التكلفة اليومية", "%@ less than yesterday": "أقل من الأمس بـ %@",
+    "Cost Decay": "انخفاض التكلفة", "%@ down from Day 1": "أقل بنسبة %@ من اليوم الأول",
+    "Load Sample Gear": "تحميل عينة", "Under %@ / day": "أقل من %@ / يوم",
 }
 
 

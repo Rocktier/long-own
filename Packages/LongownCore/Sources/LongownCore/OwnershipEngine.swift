@@ -80,4 +80,17 @@ public enum OwnershipEngine {
             avgDaysHeld: Double(totalDays) / Double(active.count)
         )
     }
+
+    /// How much the combined daily cost fell versus one day earlier. Never negative:
+    /// a newly added item raises today's burn, it does not produce a fake "gain".
+    public static func dailyCostDrop(
+        of items: [OwnedItem],
+        at now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Double {
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now) ?? now
+        let todayBurn = summary(of: items, at: now, calendar: calendar).dailyBurn
+        let yesterdayBurn = summary(of: items, at: yesterday, calendar: calendar).dailyBurn
+        return max(0, yesterdayBurn - todayBurn)
+    }
 }

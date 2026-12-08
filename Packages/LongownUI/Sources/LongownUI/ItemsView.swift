@@ -3,6 +3,7 @@ import LongownCore
 
 public struct ItemsView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public enum Filter: String, Sendable {
         case active
@@ -17,6 +18,7 @@ public struct ItemsView: View {
     private let onFilter: (Filter) -> Void
     private let onAdd: () -> Void
     private let onSelect: (OwnedItem) -> Void
+    private let onLoadSamples: () -> Void
 
     public init(
         items: [OwnedItem],
@@ -26,7 +28,8 @@ public struct ItemsView: View {
         photos: [UUID: Data] = [:],
         onFilter: @escaping (Filter) -> Void,
         onAdd: @escaping () -> Void,
-        onSelect: @escaping (OwnedItem) -> Void
+        onSelect: @escaping (OwnedItem) -> Void,
+        onLoadSamples: @escaping () -> Void = {}
     ) {
         self.items = items
         self.summary = summary
@@ -36,10 +39,15 @@ public struct ItemsView: View {
         self.onFilter = onFilter
         self.onAdd = onAdd
         self.onSelect = onSelect
+        self.onLoadSamples = onLoadSamples
     }
 
     private var visible: [OwnedItem] {
         items.filter { filter == .active ? $0.status == .active : $0.status != .active }
+    }
+
+    private var todayDrop: Double {
+        OwnershipEngine.dailyCostDrop(of: items)
     }
 
     public var body: some View {
@@ -47,12 +55,26 @@ public struct ItemsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionTitle(String(localized: "Daily Burn"))
+                        SectionTitle(String(localized: "Daily Cost"))
                         CostRateText(
                             rate: summary.dailyBurn,
                             currencyCode: currencyCode,
-                            style: .system(size: 36, weight: .semibold)
+                            style: .system(size: 36, weight: .semibold),
+                            size: 36
                         )
+                        if todayDrop > 0.005 {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.down.right")
+                                    .font(.caption2.weight(.bold))
+                                Text(String(
+                                    format: NSLocalizedString("%@ less than yesterday", comment: ""),
+                                    CurrencyFormat.string(todayDrop, code: currencyCode)
+                                ))
+                            }
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(theme.accent)
+                            .accessibilityIdentifier("items.todayDrop")
+                        }
                         HStack(spacing: 20) {
                             StatBlock(
                                 value: CurrencyFormat.string(summary.totalHeld, code: currencyCode),
@@ -90,6 +112,12 @@ public struct ItemsView: View {
                             Text(String(localized: "No items yet. Add the first one."))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+                            Button(String(localized: "Load Sample Gear")) {
+                                onLoadSamples()
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .tint(theme.accent)
+                            .accessibilityIdentifier("items.samples")
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 20)
@@ -97,7 +125,7 @@ public struct ItemsView: View {
                     .accessibilityIdentifier("items.empty")
                 } else {
                     LazyVStack(spacing: 10) {
-                        ForEach(visible) { item in
+                        ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
                             Button { onSelect(item) } label: {
                                 ItemRow(
                                     item: item,
@@ -107,6 +135,14 @@ public struct ItemsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("item.row.\(item.id.uuidString)")
+                            // Active/Archived 切换时 0.03s 错落 + 8pt 微位移进场。
+                            .transition(.opacity.combined(with: .offset(y: 8)))
+                            .animation(
+                                reduceMotion || AmbientMotion.isUITesting
+                                    ? nil
+                                    : .easeOut(duration: 0.25).delay(Double(index) * 0.03),
+                                value: filter
+                            )
                         }
                     }
                 }
@@ -139,6 +175,13 @@ private struct ItemRow: View {
         OwnershipEngine.effectiveCost(of: item)
     }
 
+    /// 向下一里程碑的推进比例（与详情页同一算法）。
+    private var milestoneFraction: Double {
+        let milestone = MilestoneEngine.progress(for: item)
+        guard let next = milestone.nextThreshold, next > 0 else { return 1 }
+        return min(1, max(0, next / max(daily, next)))
+    }
+
     var body: some View {
         CardSurface {
             HStack(spacing: 12) {
@@ -153,13 +196,21 @@ private struct ItemRow: View {
                         .monospacedDigit()
                 }
                 Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(CurrencyFormat.string(daily, code: currencyCode))
-                        .font(.title3.weight(.semibold))
-                        .monospacedDigit()
-                    Text("/ \(String(localized: "day"))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    MilestoneMiniRing(
+                        progress: milestoneFraction,
+                        underOneDollar: daily < 1,
+                        accent: theme.accent
+                    )
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(CurrencyFormat.string(daily, code: currencyCode))
+                            .font(.title3.weight(.semibold))
+                            .monospacedDigit()
+                            .contentTransition(.numericText(countsDown: true))
+                        Text("/ \(String(localized: "day"))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

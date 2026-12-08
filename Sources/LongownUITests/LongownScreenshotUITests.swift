@@ -98,19 +98,27 @@ final class LongownScreenshotUITests: XCTestCase {
         snap("03-item-detail")
 
         app.buttons["detail.share"].tap()
-        guard waitElement(app.buttons["share.save"]) else {
+        let save = app.buttons["share.save"]
+        guard save.waitForExistence(timeout: 10) else {
             XCTFail("Share studio missing")
             return
         }
         Thread.sleep(forTimeInterval: 1)
         snap("04-share-single")
 
-        app.switches["share.hidePrice"].tap()
+        let hidePrice = app.switches["share.hidePrice"]
+        if hidePrice.exists && !hidePrice.isHittable {
+            app.swipeUp()
+        }
+        if hidePrice.exists {
+            hidePrice.tap()
+        }
         Thread.sleep(forTimeInterval: 0.5)
         snap("05-share-private")
 
         let format = app.segmentedControls["share.format"]
         if format.exists {
+            if !format.isHittable { app.swipeUp() }
             format.buttons.element(boundBy: 1).tap()
         }
         Thread.sleep(forTimeInterval: 0.5)

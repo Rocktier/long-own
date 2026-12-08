@@ -78,3 +78,65 @@ public struct ItemThumb: View {
         .accessibilityHidden(true)
     }
 }
+
+/// 首页卡片右侧 18pt 养成刻度环：向下一里程碑推进；跌破 $1/day 时整环点亮微光。
+public struct MilestoneMiniRing: View {
+    let progress: Double
+    let underOneDollar: Bool
+    let accent: Color
+
+    public init(progress: Double, underOneDollar: Bool, accent: Color) {
+        self.progress = progress
+        self.underOneDollar = underOneDollar
+        self.accent = accent
+    }
+
+    private var clamped: Double { min(max(progress, 0), 1) }
+
+    public var body: some View {
+        ZStack {
+            Circle()
+                .stroke(accent.opacity(0.18), lineWidth: 2)
+            Circle()
+                .trim(from: 0, to: clamped)
+                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: 18, height: 18)
+        .shadow(
+            color: underOneDollar ? Color(red: 0.62, green: 0.83, blue: 0.95).opacity(0.7) : .clear,
+            radius: 4
+        )
+        .accessibilityHidden(true)
+    }
+}
+
+/// 锯齿小票轮廓：底部三角齿，顶部平口（吊牌打孔由调用方叠）。
+public struct ReceiptShape: Shape {
+    var teeth: Int = 10
+    var toothDepth: CGFloat = 7
+
+    public init(teeth: Int = 10, toothDepth: CGFloat = 7) {
+        self.teeth = teeth
+        self.toothDepth = toothDepth
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let baseline = rect.maxY - toothDepth
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: baseline))
+        let step = rect.width / CGFloat(max(1, teeth))
+        var x = rect.maxX
+        var up = false
+        for _ in 0..<teeth {
+            x -= step
+            path.addLine(to: CGPoint(x: x, y: up ? rect.maxY : baseline))
+            up.toggle()
+        }
+        path.addLine(to: CGPoint(x: rect.minX, y: baseline))
+        path.closeSubpath()
+        return path
+    }
+}

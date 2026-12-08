@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "%@ menos que o dia 1";
+"%@ less than yesterday" = "%@ menos que ontem";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld itens ativos";
 "%lld days held" = "%lld dias de posse";
@@ -27,12 +29,14 @@
 "Close" = "Fechar";
 "Collection Snapshot" = "Resumo da coleção";
 "Confirm" = "Confirmar";
+"Cost Decay" = "Queda do custo";
 "Cost Per Day" = "Custo por dia";
 "Could not delete the item. Please try again." = "Não foi possível excluir o item. Tente novamente.";
 "Could not save the item. Please try again." = "Não foi possível salvar o item. Tente novamente.";
 "Could not update the item. Please try again." = "Não foi possível atualizar o item. Tente novamente.";
 "Currency" = "Moeda";
 "Daily Burn" = "Gasto diário";
+"Daily Cost" = "Custo por dia";
 "Data" = "Dados";
 "Day 1 → Today" = "Dia 1 → Hoje";
 "Days Held" = "Dias de posse";
@@ -41,6 +45,7 @@
 "Edit" = "Editar";
 "Export CSV" = "Exportar CSV";
 "Export JSON Backup" = "Exportar backup JSON";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "Filtrar";
 "Format" = "Formato";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Plano gratuito: 10 itens ativos. Arquive um ou desbloqueie o Pro.";
@@ -52,6 +57,7 @@
 "Items Active" = "Itens ativos";
 "Items Archived" = "Itens arquivados";
 "Keep the things you love. Watch them cost less every day." = "Guarde o que ama e veja o custo cair a cada dia.";
+"Load Sample Gear" = "Carregar exemplo";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Marcar como aposentado";
 "Mark Sold" = "Marcar como vendido";
@@ -95,6 +101,7 @@
 "Theme" = "Tema";
 "Total Held" = "Total retido";
 "Unable to save" = "Não é possível salvar";
+"Under %@ / day" = "Abaixo de %@ / dia";
 "Unlimited active items" = "Itens ativos ilimitados";
 "Unlock Pro — one-time" = "Desbloquear Pro — compra única";
 "Warranty" = "Garantia";

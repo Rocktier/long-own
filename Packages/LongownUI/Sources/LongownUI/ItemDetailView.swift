@@ -1,8 +1,10 @@
 import SwiftUI
+import ImageIO
 import LongownCore
 
 public struct ItemDetailView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let item: OwnedItem
     private let currencyCode: String
@@ -12,6 +14,8 @@ public struct ItemDetailView: View {
     private let onEdit: () -> Void
     private let onShare: (ShareTemplate) -> Void
     private let onAddUse: () -> Void
+
+    @State private var feedbackTick = 0
 
     public init(
         item: OwnedItem,
@@ -43,27 +47,18 @@ public struct ItemDetailView: View {
         return min(1, max(0, next / max(rate, next)))
     }
 
+    private var unitLabel: String {
+        item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day")
+    }
+
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
-                    ItemThumb(data: photoData, name: item.name, accent: theme.accent)
-                        .frame(width: 72, height: 72)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name).font(.title2.weight(.semibold))
-                        Text(item.category.rawValue.capitalized)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text(item.status.rawValue.capitalized)
-                            .font(.caption)
-                            .foregroundStyle(theme.accent)
-                    }
-                    Spacer()
-                }
+                hero
 
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
-                        CostRateText(rate: rate, currencyCode: currencyCode, unit: item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day"))
+                        CostRateText(rate: rate, currencyCode: currencyCode, unit: unitLabel, size: 34)
                         HStack(spacing: 20) {
                             StatBlock(
                                 value: "\(days)",
@@ -76,6 +71,16 @@ public struct ItemDetailView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if item.trackingMode == .perDay {
+                    CardSurface {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionTitle(String(localized: "Cost Decay"))
+                            CostDecayChart(item: item, currencyCode: currencyCode)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 CardSurface {
@@ -108,13 +113,17 @@ public struct ItemDetailView: View {
                 }
 
                 if item.trackingMode == .perUse {
-                    Button { onAddUse() } label: {
+                    Button {
+                        feedbackTick += 1
+                        onAddUse()
+                    } label: {
                         Label(String(localized: "+1 Use"), systemImage: "plus.circle")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)
                     .foregroundStyle(theme.buttonText)
+                    .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
                 }
 
                 if item.status == .active {
@@ -148,10 +157,106 @@ public struct ItemDetailView: View {
             .padding()
         }
         .background(theme.background.ignoresSafeArea())
+        // 退役/卖出的落章仪式：状态一变，印章轻落 + 一次成功触感（无彩带）。
+        .sensoryFeedback(.success, trigger: item.status)
+        .animation(
+            reduceMotion || AmbientMotion.isUITesting
+                ? nil
+                : .spring(response: 0.4, dampingFraction: 0.75),
+            value: item.status
+        )
         .navigationTitle(item.name)
         .toolbar {
             Button(String(localized: "Edit")) { onEdit() }
         }
+    }
+
+    // MARK: 实拍氛围 Hero（无图退回主题微渐变 + SF Symbol 轮廓）
+
+    private var hero: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let data = photoData, let cgImage = Self.decode(data) {
+                Image(decorative: cgImage, scale: 1)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .blur(radius: 22)
+                    .overlay(theme.background.opacity(0.35))
+                Image(decorative: cgImage, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 190)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                LinearGradient(
+                    colors: [theme.accent.opacity(0.28), theme.accent.opacity(0.04)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                Image(systemName: "shippingbox")
+                    .font(.system(size: 54, weight: .light))
+                    .foregroundStyle(theme.accent.opacity(0.5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            LinearGradient(
+                colors: [.clear, (photoData == nil ? theme.background : .black).opacity(0.65)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.name)
+                    .font(.title2.weight(.semibold))
+                Text(item.category.rawValue.capitalized)
+                    .font(.caption)
+                    .opacity(0.75)
+                CostRateText(
+                    rate: rate,
+                    currencyCode: currencyCode,
+                    unit: unitLabel,
+                    style: .system(size: 34, weight: .bold),
+                    size: 34
+                )
+            }
+            .foregroundStyle(photoData == nil ? theme.foreground : .white)
+            .padding(18)
+        }
+        .frame(height: 250)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if item.status != .active {
+                stamp
+                    .padding(14)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+    }
+
+    /// 极简线框印章：RETIRED / SOLD · DAY n，轻落定格在 hero 右上角。
+    private var stamp: some View {
+        Text("\(item.status.rawValue.uppercased()) · DAY \(days)")
+            .font(.caption.weight(.bold))
+            .tracking(2)
+            .foregroundStyle(theme.accent.opacity(0.9))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(theme.accent.opacity(0.6), lineWidth: 1.2)
+            )
+            .rotationEffect(.degrees(-6))
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(theme.background.opacity(0.55))
+            )
+            .accessibilityIdentifier("detail.stamp")
+    }
+
+    private static func decode(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
     private var milestoneLabel: String {

@@ -55,3 +55,12 @@
 7. **待办**：GitHub Actions `ASC_*` secrets 仍为空（用户网页侧配置）；随后跑 `archive-check.yml` → `release.yml` → `asc-status.yml` 并提审。
 
 8. **手动 CI 已触发**：`gh workflow run ci.yml` → run `48004785558`（`screenshots` + `storekit-live`）。核实 workflow 仅需 4 个 `ASC_*` secrets（无 P12）。`git fetch origin && git reset --hard origin/master` 同步完成，本地与远端 SHA 一致。
+
+## Session: 2026-12-09（Dispatch 3.5 代码收口）
+
+1. 修 `ShareStudioView` 3:4 / 9:16 tag 反转；`screenshots` 失败根因确认为 `share.save` 在 ScrollView 折叠线以下、`waitElement` 要求 `isHittable`，测试改为先等存在、必要时 swipeUp 再操作。
+2. 正向指标落地：`OwnershipEngine.dailyCostDrop`（含 4 条 CoreTests）+ 首页 `Daily Cost` / `%@ less than yesterday`；`CostDecayChart`（48 点采样、虚线阈值、Day 1 降幅 %、0.65s trim，`AmbientMotion`/`reduceMotion` 守卫）。
+3. 分享工作室：有实拍图时 Single Item 改全幅背景 + 底部渐变压暗 + 38pt 主数字；Milestone Journey 增加降幅 %、`< $1/day` 锚点、锯齿小票底（`ReceiptShape`）、顶部打孔、条码装饰；预览支持 ±6° 3D 微倾 + 8% 高光 + spring 回正。
+4. 详情页：实拍氛围 Hero（模糊底图 + 悬浮主图 + 超大日均叠层；无图用主题微渐变 + SF Symbol）；`RETIRED/SOLD · DAY n` 线框印章（spring 落章 + `.sensoryFeedback(.success)`）；金额三级排版（`CostRateText(size:)`，小数 70% 字号 / 75% 透明度）；`+1 Use` 机械快门触感 + `numericText` 跳字。
+5. 首页：每卡 18pt 里程碑细环（`< $1/day` 点亮 `#9ED4F2` 微光）；Active/Archived 切换 0.03s 错落 + 8pt 位移进场；空状态 `Load Sample Gear` 一键破冰（MacBook Pro / 降噪耳机）。
+6. 验证：`CoreTests 51/51`、`LongownUI swift build`、`xcodegen generate`、`sync_localizations.py --check`（10 语 112 条）全绿；iOS 全量编译/截图以 CI 为真值待跑。滚动吸顶压缩与 zoom 转场两项按「可选增强 + 风险」暂缓。

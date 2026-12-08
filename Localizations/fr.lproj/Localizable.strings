@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "%@ de moins que le jour 1";
+"%@ less than yesterday" = "%@ de moins qu'hier";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld articles actifs";
 "%lld days held" = "%lld jours détenus";
@@ -27,12 +29,14 @@
 "Close" = "Fermer";
 "Collection Snapshot" = "Aperçu de la collection";
 "Confirm" = "Confirmer";
+"Cost Decay" = "Décroissance du coût";
 "Cost Per Day" = "Coût par jour";
 "Could not delete the item. Please try again." = "Impossible de supprimer l'article. Réessayez.";
 "Could not save the item. Please try again." = "Impossible d'enregistrer l'article. Réessayez.";
 "Could not update the item. Please try again." = "Impossible de mettre à jour l'article. Réessayez.";
 "Currency" = "Devise";
 "Daily Burn" = "Coût quotidien";
+"Daily Cost" = "Coût par jour";
 "Data" = "Données";
 "Day 1 → Today" = "Jour 1 → Aujourd'hui";
 "Days Held" = "Jours détenus";
@@ -41,6 +45,7 @@
 "Edit" = "Modifier";
 "Export CSV" = "Exporter CSV";
 "Export JSON Backup" = "Exporter la sauvegarde JSON";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "Filtrer";
 "Format" = "Format";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Gratuit : 10 articles actifs. Archivez-en un ou débloquez Pro.";
@@ -52,6 +57,7 @@
 "Items Active" = "Articles actifs";
 "Items Archived" = "Articles archivés";
 "Keep the things you love. Watch them cost less every day." = "Gardez ce que vous aimez et voyez son coût baisser chaque jour.";
+"Load Sample Gear" = "Charger un exemple";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Marquer comme retiré";
 "Mark Sold" = "Marquer comme vendu";
@@ -95,6 +101,7 @@
 "Theme" = "Thème";
 "Total Held" = "Total détenu";
 "Unable to save" = "Impossible d'enregistrer";
+"Under %@ / day" = "Moins de %@ / jour";
 "Unlimited active items" = "Articles actifs illimités";
 "Unlock Pro — one-time" = "Débloquer Pro — achat unique";
 "Warranty" = "Garantie";

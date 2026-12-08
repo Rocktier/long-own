@@ -158,6 +158,22 @@ final class AppModel {
         await load()
     }
 
+    /// First-run icebreaker: two classics that make the decay curve obvious.
+    func loadSampleItems() async {
+        guard items.filter({ $0.status == .active }).isEmpty else { return }
+        guard canAdd else { return }
+        let now = Date()
+        let day: TimeInterval = 86_400
+        let samples = [
+            OwnedItem(name: "MacBook Pro", category: .tech, price: 1999,
+                      purchasedAt: now.addingTimeInterval(-420 * day)),
+            OwnedItem(name: "Noise-Cancelling Headphones", category: .tech, price: 349,
+                      purchasedAt: now.addingTimeInterval(-260 * day)),
+        ]
+        for item in samples { try? await repository.add(item) }
+        await load()
+    }
+
     func exportCSV() {
         let csv = CSVExporter.export(items)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("longown-items.csv")

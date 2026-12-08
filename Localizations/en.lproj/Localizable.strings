@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "%@ down from Day 1";
+"%@ less than yesterday" = "%@ less than yesterday";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld active items";
 "%lld days held" = "%lld days held";
@@ -27,12 +29,14 @@
 "Close" = "Close";
 "Collection Snapshot" = "Collection Snapshot";
 "Confirm" = "Confirm";
+"Cost Decay" = "Cost Decay";
 "Cost Per Day" = "Cost Per Day";
 "Could not delete the item. Please try again." = "Could not delete the item. Please try again.";
 "Could not save the item. Please try again." = "Could not save the item. Please try again.";
 "Could not update the item. Please try again." = "Could not update the item. Please try again.";
 "Currency" = "Currency";
 "Daily Burn" = "Daily Burn";
+"Daily Cost" = "Daily Cost";
 "Data" = "Data";
 "Day 1 → Today" = "Day 1 → Today";
 "Days Held" = "Days Held";
@@ -41,6 +45,7 @@
 "Edit" = "Edit";
 "Export CSV" = "Export CSV";
 "Export JSON Backup" = "Export JSON Backup";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "Filter";
 "Format" = "Format";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Free plan holds 10 active items. Archive one or unlock Pro.";
@@ -52,6 +57,7 @@
 "Items Active" = "Items Active";
 "Items Archived" = "Items Archived";
 "Keep the things you love. Watch them cost less every day." = "Keep the things you love. Watch them cost less every day.";
+"Load Sample Gear" = "Load Sample Gear";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Mark Retired";
 "Mark Sold" = "Mark Sold";
@@ -95,6 +101,7 @@
 "Theme" = "Theme";
 "Total Held" = "Total Held";
 "Unable to save" = "Unable to save";
+"Under %@ / day" = "Under %@ / day";
 "Unlimited active items" = "Unlimited active items";
 "Unlock Pro — one-time" = "Unlock Pro — one-time";
 "Warranty" = "Warranty";

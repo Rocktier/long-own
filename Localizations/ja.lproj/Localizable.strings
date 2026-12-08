@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "1 日目から %@ 低下";
+"%@ less than yesterday" = "昨日より %@ 少ない";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld 件の利用中アイテム";
 "%lld days held" = "%lld 日間保有";
@@ -27,12 +29,14 @@
 "Close" = "閉じる";
 "Collection Snapshot" = "コレクション一覧";
 "Confirm" = "確認";
+"Cost Decay" = "コスト減衰";
 "Cost Per Day" = "1日あたりのコスト";
 "Could not delete the item. Please try again." = "アイテムを削除できませんでした。もう一度お試しください。";
 "Could not save the item. Please try again." = "アイテムを保存できませんでした。もう一度お試しください。";
 "Could not update the item. Please try again." = "アイテムを更新できませんでした。もう一度お試しください。";
 "Currency" = "通貨";
 "Daily Burn" = "1日あたりの費用";
+"Daily Cost" = "1日あたりのコスト";
 "Data" = "データ";
 "Day 1 → Today" = "1 日目 → 今日";
 "Days Held" = "保有日数";
@@ -41,6 +45,7 @@
 "Edit" = "編集";
 "Export CSV" = "CSV エクスポート";
 "Export JSON Backup" = "JSON バックアップをエクスポート";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "フィルタ";
 "Format" = "形式";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "無料版は 10 件まで。アーカイブするか Pro を解除してください。";
@@ -52,6 +57,7 @@
 "Items Active" = "利用中の件数";
 "Items Archived" = "アーカイブ済み件数";
 "Keep the things you love. Watch them cost less every day." = "大切なものを、毎日少しずつお得に。";
+"Load Sample Gear" = "サンプルを読み込む";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "使用終了にする";
 "Mark Sold" = "売却済みにする";
@@ -95,6 +101,7 @@
 "Theme" = "テーマ";
 "Total Held" = "保有合計";
 "Unable to save" = "保存できません";
+"Under %@ / day" = "%@ / 日未満";
 "Unlimited active items" = "利用中アイテム無制限";
 "Unlock Pro — one-time" = "Pro を解除 — 一度きり";
 "Warranty" = "保証";

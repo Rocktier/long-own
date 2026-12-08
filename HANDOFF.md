@@ -80,6 +80,13 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
+### 2026-12-09 · Dispatch 3.5 代码收口（待 CI 真值）
+
+- Last Task: Dispatch 3.5 全部 0–6 代码项（截图测试修复、Daily Cost + Today's Drop、CostDecayChart、分享工作室升级、样本破冰、UI 质感与动效）；滚动吸顶压缩 / zoom 转场按可选增强暂缓
+- 本机验证: `CoreTests 51/51`、`LongownUI swift build`、`xcodegen generate`、`sync_localizations.py --check`（10 语 112 条）
+- Files Touched: `Packages/LongownCore/.../OwnershipEngine.swift`、`CoreTests/main.swift`、`Packages/LongownUI/.../{AmbientMotion,CostDecayChart,CostRateText,Components,ItemsView,ItemDetailView,ShareStudioView}.swift`、`Sources/LongownApp/{AppModel,ContentView}.swift`、`Sources/LongownUITests/LongownScreenshotUITests.swift`、`scripts/generate_localizations.py`、`Resources/Localizable.xcstrings`、`Localizations/*`
+- Pending: 未配置 ASC secrets；`screenshots` / `storekit-live` / release 流水线待跑
+
 - Last Task: 推送远端、Portal/ASC 建档、XCUITest 补全与 CI 修绿（跨 SDK / Swift 6 / 测试定位）
 - Head Commit: `33284f4`（远端 `master`；本机因网络故障曾用 Git Data API 直推，SHA 同步待网络恢复）
 - Verified Checks: 本机 `CoreTests 47/47` / `DataTests 26/26` / `LongownUI swift build` / `xcodegen generate` / `sync_localizations.py --check`（10 语 105 词条）；云端 `ci.yml` run `48001416759` success（`test-and-build` / `storekit-test` / `widget-compile` 全绿）

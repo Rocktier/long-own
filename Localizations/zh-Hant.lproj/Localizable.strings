@@ -1,6 +1,8 @@
 /* 由 scripts/sync_localizations.py 从 Resources/Localizable.xcstrings 生成。
    不要手改这个文件：改源目录后重新跑脚本。 */
 
+"%@ down from Day 1" = "較第 1 天下降 %@";
+"%@ less than yesterday" = "比昨天少 %@";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld 件在役物品";
 "%lld days held" = "已持有 %lld 天";
@@ -27,12 +29,14 @@
 "Close" = "關閉";
 "Collection Snapshot" = "收藏總覽";
 "Confirm" = "確認";
+"Cost Decay" = "成本衰減";
 "Cost Per Day" = "日均成本";
 "Could not delete the item. Please try again." = "無法刪除物品，請重試。";
 "Could not save the item. Please try again." = "無法儲存物品，請重試。";
 "Could not update the item. Please try again." = "無法更新物品，請重試。";
 "Currency" = "貨幣";
 "Daily Burn" = "每日攤銷";
+"Daily Cost" = "日均成本";
 "Data" = "資料";
 "Day 1 → Today" = "第 1 天 → 今天";
 "Days Held" = "持有天數";
@@ -41,6 +45,7 @@
 "Edit" = "編輯";
 "Export CSV" = "匯出 CSV";
 "Export JSON Backup" = "匯出 JSON 備份";
+"Export PDF Inventory" = "Export PDF Inventory";
 "Filter" = "篩選";
 "Format" = "畫幅";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "免費版可保留 10 件在役物品。請歸檔一件或解鎖 Pro。";
@@ -52,6 +57,7 @@
 "Items Active" = "在役件數";
 "Items Archived" = "已歸檔件數";
 "Keep the things you love. Watch them cost less every day." = "珍惜長久之物，看它每天更便宜。";
+"Load Sample Gear" = "載入範例物品";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "標記為退役";
 "Mark Sold" = "標記為已售";
@@ -95,6 +101,7 @@
 "Theme" = "主題";
 "Total Held" = "持有總額";
 "Unable to save" = "無法儲存";
+"Under %@ / day" = "低於 %@ / 天";
 "Unlimited active items" = "無限在役物品";
 "Unlock Pro — one-time" = "解鎖 Pro — 一次買斷";
 "Warranty" = "保固";
