@@ -36,8 +36,8 @@ final class LargeTextLayoutUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         snap("01-items")
 
-        let row = app.buttons.matching(identifier: "item.row.").firstMatch
-        if row.waitForExistence(timeout: 8), row.isHittable {
+        if let row = app.buttons.allElementsBoundByIndex.first(where: { $0.identifier.hasPrefix("item.row.") }),
+           row.waitForExistence(timeout: 8), row.isHittable {
             row.tap()
             if app.buttons["detail.share"].waitForExistence(timeout: 8) {
                 Thread.sleep(forTimeInterval: 0.5)

@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-08（Phase 2–4 与 Phase 6 代码部分完成并通过本机全量自检；Phase 5 为 App Store Connect 非代码配置）
+> **更新于**：2026-12-08（Phase 2–4 与 Phase 6 代码完成；已推送远端、Portal/ASC 建档完成，CI 首轮编译问题修复中）
 
 ---
 
@@ -13,9 +13,10 @@
 | 需求基线 | `Longown/PROJECT_BRIEF.md`、`Longown/task_plan.md`、`Longown/findings.md` |
 | 视觉风格 | 借鉴同级目录 `Deeplog/Packages/DeeplogUI/Sources/DeeplogUI/DesignTokens.swift`（默认 `Blue Hour` `#0E1116` + `#9ED4F2`，浅色 `Sage` `#F5F2EB` + `#8CAD8C`）；8 套完整主题已落入 `Packages/LongownUI/Sources/LongownUI/Theme.swift` |
 | 原型图（v2） | `/Users/danglei/Downloads/longown-prototype-v2/`（`01-items-home.png`、`02-add-sheet.png`、`03-item-detail.png`、`04-widgets.png` + `.fig`），已核验存在 |
-| 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`（`master` HEAD `abf3673`）；`origin` = `https://github.com/Rocktier/long-own.git`（已配置，**尚未推送**） |
+| 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`；`origin` = `https://github.com/Rocktier/long-own.git`（**public**，已推送）。仓库不含任何凭证；`ASC_*` secrets 由用户在网页侧配置 |
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
+| Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、基准价 $6.99，已回填 `Configuration.storekit` |
 
 ---
 
@@ -66,11 +67,11 @@
 - Verified Checks: `CoreTests 47/47` / `DataTests 26/26` / `LongownUI swift build` / `xcodegen generate` / `sync_localizations.py --check`（10 语 105 词条）/ `py_compile` + `bash -n`
 - Files Touched: `Package.swift`、`.gitignore`、`project.yml`、`Configuration.storekit`、`Packages/LongownCore/**`、`Packages/LongownData/**`、`Packages/LongownUI/**`、`Sources/{LongownApp,LongownShared,LongownWidget,LongownTests,LongownUITests}/**`、`Resources/Localizable.xcstrings`、`Localizations/en.lproj/Localizable.strings`、`.github/workflows/{ci,archive-check,release,asc-status}.yml`、`scripts/**`、`task_plan.md`
 - Open Risks / Blockers:
-  1. `origin` 已指向 `https://github.com/Rocktier/long-own.git` 但未推送；是否推送需用户确认。
-  2. Developer Portal 尚未注册 `com.rocktier.longown.widget` App ID、App Group `group.com.rocktier.longown`、iCloud 容器 `iCloud.com.rocktier.longown`；未注册前 `archive-check.yml` 的 profile 断言必失败。
-  3. `Configuration.storekit` 的 `internalID` 为占位 `"0"`，需 ASC 建 IAP 后替换为真实 ID；产品 ID 已定为 `com.rocktier.longown.pro`。
-  4. `Sources/LongownTests/**` 与 `Sources/LongownUITests/**` 目前是占位测试，Phase 3/4 必须替换为真实 StoreKit 与截图走查实现，否则 CI 产物为空。
-  5. iOS target（App/Widget/SwiftData 实体）无法在本机编译，须由 GitHub Actions `macos-26` runner 验证；`asc-status.yml` 需在 ASC 建 App 后才能返回有效数据。
+  1. 远端仓库为 public：不得提交任何私钥、p8/p12、ASC 凭证或真实 secret；当前仓库仅含代码与占位/公开配置。
+  2. GitHub Actions `ASC_*` secrets 仍由用户在网页侧配置，未落盘；未配置前 `archive-check` / `release` / `asc-status` 不可用。
+  3. CI 首轮 iOS 编译暴露的跨 SDK 与 Swift 6 问题正逐轮修复（已修 `NSValue`、`ISO8601DateFormatter`、`@Bindable`、`@MainActor`）；需等 `ci.yml` 全绿。
+  4. 本机 git 与远端曾因网络故障改用 Git Data API 推送，本地 HEAD 与远端 SHA 可能不一致；网络恢复后需 `git fetch origin && git reset --hard origin/master` 同步。
+  5. IAP 的 PPP 分区定价尚未手工细化（当前沿用 Apple 自动换算）；提审前需复核东南亚价格。
 
 ---
 

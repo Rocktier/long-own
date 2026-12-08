@@ -42,3 +42,11 @@
 4. **Phase 6 代码项**：`CostRateText` 与详情页 `+1 Use` 已在 UI 开放（Per-Use 预留字段落地）；`PDFAssetExporter` + `AssetInventoryDocument` 实现带图 / 序列号 / 备注的 PDF 资产清单，DataTests 内置 `%PDF-` 头自检；阿拉伯语 RTL 布局与本地化就位。
 5. **验证与提交**：本机 `CoreTests 47/47`、`DataTests 26/26`、`LongownUI build`、`xcodegen generate`、本地化一致性、Python/Shell 语法全绿；代码提交 HEAD `3e26c8d`。
 6. **剩余**：Phase 5（ASC 建 App / IAP / PPP 定价 / 提审）与 CI 真机侧验证，属非代码工作。
+
+## Session: 2026-12-08（Dispatch 3 · 推送、Portal/ASC 建档与 CI 修复）
+
+1. 推送 `master` 至 `origin`（`https://github.com/Rocktier/long-own.git`，public）；确认仓库无私钥 / p8 / p12 / secret 文件，仅 workflow 中的 `${{ secrets.* }}` 引用。
+2. XCUITest 占位替换为真实走查：`LongownScreenshotUITests`（10 屏，按 identifier 适配多语言 / RTL）、`PaywallTapUITests`（点击反馈）、`LargeTextLayoutUITests`、`SimulatorCoverageUITests`。
+3. Developer Portal：注册主 App ID `com.rocktier.longown`、Widget App ID `com.rocktier.longown.widget`、App Group `group.com.rocktier.longown`、iCloud 容器 `iCloud.com.rocktier.longown`；两个 App ID 均勾选 App Groups + iCloud（CloudKit）并关联对应资源，Save 后 Confirm。
+4. ASC：建 App `Longown - Cost Per Day Tracker`（App ID `6844368558`，主要语言 en-US）；供应范围 174 国，手动剔除中国大陆；建非消耗型 IAP `com.rocktier.longown.pro`（Apple ID `6844371362`），基准价 $6.99，并回填 `Configuration.storekit` 的 `internalID`。
+5. CI 首轮三 job 失败，逐轮修复：`NSValue(rect:)` → `beginPDFPage(nil)` 消除跨 SDK 差异；删除未使用的静态 `ISO8601DateFormatter`；`ContentView` 加 `@Bindable` 并修正 `add(draft:)` 标签；四个 XCUITest 类加 `@MainActor`。网络不稳定时通过 GitHub Git Data API 直推。

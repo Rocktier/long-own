@@ -78,8 +78,8 @@ final class LongownScreenshotUITests: XCTestCase {
         app.buttons["Cancel"].tap()
 
         // Item detail → share templates
-        let row = app.buttons.matching(identifier: "item.row.").firstMatch
-        guard waitElement(row) else {
+        guard let row = app.buttons.allElementsBoundByIndex.first(where: { $0.identifier.hasPrefix("item.row.") }),
+              waitElement(row) else {
             XCTFail("Seeded item row missing")
             return
         }
