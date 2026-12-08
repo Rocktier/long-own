@@ -23,7 +23,24 @@
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch 4 · Phase 5 签名体检、打包上传与提审（代码与 CI 已就绪）
+### Dispatch 3.5 · 产品亮点与分享体验打磨（先于发包前执行，消除「普通计算器感」）
+
+> **当前诊断**：工程与 CI 骨架完整，但功能表现偏「冷冰冰的表格计算器」，缺情绪记忆点与强分享冲击力；且 [ShareStudioView.swift](file:///Users/danglei/Documents/vibe%20coding/iOS/Longown/Packages/LongownUI/Sources/LongownUI/ShareStudioView.swift) 第 77–80 行存在 `3:4` 与 `9:16` 标签绑定反转 Bug（`tall=true` 时画框为 `270×480` 即 `9:16`，tag 却标为 `3:4`）。趁尚未配置 Secrets 打包前完成以下 4 项高光升级：
+
+1. **修 Bug + 正向情绪核心指标（Items 首页）**
+   - 修复 `ShareStudioView` 的 `3:4` / `9:16` 宽高比 tag 反转问题。
+   - 将首页汇总卡 `Daily Burn` 改为正向表达 `Daily Cost`（或 `Daily Value`），并计算显示 **今日自然摊薄降幅（Today's Drop）**：对比昨日与今日全盘总日均差值（例如 `-$0.04 vs yesterday`），让用户每天打开都能看到「什么都不做，资产成本仍在自动变便宜」。
+2. **标志性视觉组件：成本衰减曲线（ItemDetailView）**
+   - 在物品详情页加入 `CostDecayChart`（用 SwiftUI `Path` / `Swift Charts` 绘制从 `Day 1` 原价峰值一路俯冲贴地的衰减曲线，虚线标出已跨过或即将到达的整数目标如 `$1.00/day`），并附 **总降幅百分比**（如 `99.8% down from Day 1`），打造脱离平庸列表的核心视觉记忆点。
+3. **分享工作室（ShareStudioView）晒单质感升级**
+   - `Milestone Journey` 模板新增 **衰减对比指标**（`Day 1` → `Today` + 降幅 %）与 **生活等价锚点**（如 `< $1/day` 提示），强化小红书/IG/X 晒单传播张力。
+   - `Single Item` 有实拍图时采用「全幅实拍背景 + 底部深色渐变压暗 + 大字数字对比」杂志级排布，同步验证 `Hide purchase price` 开启后数字与版式完美衔接。
+4. **首启破冰体验（空状态可一键加载示例）**
+   - `ItemsView` 空状态除 `+ Add First Item` 外，新增次要按钮 `Load Sample Gear`（一键写入 2 件经典示例物品，如 MacBook Pro & 降噪耳机），让首次下载用户 3 秒内看懂曲线、日均降幅与分享海报，之后可一键删除。
+
+---
+
+### Dispatch 4 · Phase 5 签名体检、打包上传与提审（Dispatch 3.5 完成后执行）
 
 > A（推送与首轮 CI）与 B（Portal/ASC 建档）均已完成。剩余为云端发包与 ASC 元数据，按 **1 → 4** 推进：
 
