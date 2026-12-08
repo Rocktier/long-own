@@ -49,6 +49,12 @@ final class LongownScreenshotUITests: XCTestCase {
         }
     }
 
+    private func tab(_ id: String, index: Int) -> XCUIElement {
+        let byID = app.buttons[id]
+        if byID.exists { return byID }
+        return app.tabBars.buttons.element(boundBy: index)
+    }
+
     func testCaptureAllScreens() throws {
         let locale = language.isEmpty ? "en" : language
         app.launchArguments = [
@@ -59,7 +65,7 @@ final class LongownScreenshotUITests: XCTestCase {
         app.launch()
         dismissSystemAlerts()
 
-        guard waitElement(app.buttons["tab.items"]) else {
+        guard waitElement(tab("tab.items", index: 0)) else {
             print("=== ITEMS MISSING · hierarchy ===")
             print(app.debugDescription)
             XCTFail("Items tab never appeared")
@@ -121,11 +127,11 @@ final class LongownScreenshotUITests: XCTestCase {
             filter.buttons.element(boundBy: 0).tap()
         }
 
-        app.buttons["tab.insights"].tap()
+        tab("tab.insights", index: 1).tap()
         Thread.sleep(forTimeInterval: 0.5)
         snap("08-insights")
 
-        app.buttons["tab.settings"].tap()
+        tab("tab.settings", index: 2).tap()
         Thread.sleep(forTimeInterval: 0.5)
         snap("09-settings")
 

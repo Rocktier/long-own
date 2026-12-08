@@ -22,6 +22,12 @@ final class LargeTextLayoutUITests: XCTestCase {
         try? png.write(to: shotsDir.appendingPathComponent("large-\(name).png"))
     }
 
+    private func tab(_ id: String, index: Int) -> XCUIElement {
+        let byID = app.buttons[id]
+        if byID.exists { return byID }
+        return app.tabBars.buttons.element(boundBy: index)
+    }
+
     func testLargeTextLayout() {
         app.launchArguments = [
             "-uiTestSeed", "-uiTestDynamicType", "accessibility3",
@@ -29,7 +35,7 @@ final class LargeTextLayoutUITests: XCTestCase {
         ]
         app.launch()
 
-        guard app.buttons["tab.items"].waitForExistence(timeout: 15) else {
+        guard tab("tab.items", index: 0).waitForExistence(timeout: 15) else {
             XCTFail("Items tab missing under large text")
             return
         }
