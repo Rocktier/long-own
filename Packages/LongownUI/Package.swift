@@ -11,11 +11,15 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../LongownCore"),
+        .package(path: "../LongownData"),
     ],
     targets: [
         .target(
             name: "LongownUI",
-            dependencies: [.product(name: "LongownCore", package: "LongownCore")]
+            dependencies: [
+                .product(name: "LongownCore", package: "LongownCore"),
+                .product(name: "LongownData", package: "LongownData"),
+            ]
         ),
     ]
 )

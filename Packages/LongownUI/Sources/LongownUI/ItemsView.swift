@@ -1,0 +1,167 @@
+import SwiftUI
+import LongownCore
+
+public struct ItemsView: View {
+    @Environment(\.theme) private var theme
+
+    public enum Filter: String, Sendable {
+        case active
+        case archived
+    }
+
+    private let items: [OwnedItem]
+    private let summary: OwnershipSummary
+    private let filter: Filter
+    private let currencyCode: String
+    private let photos: [UUID: Data]
+    private let onFilter: (Filter) -> Void
+    private let onAdd: () -> Void
+    private let onSelect: (OwnedItem) -> Void
+
+    public init(
+        items: [OwnedItem],
+        summary: OwnershipSummary,
+        filter: Filter,
+        currencyCode: String,
+        photos: [UUID: Data] = [:],
+        onFilter: @escaping (Filter) -> Void,
+        onAdd: @escaping () -> Void,
+        onSelect: @escaping (OwnedItem) -> Void
+    ) {
+        self.items = items
+        self.summary = summary
+        self.filter = filter
+        self.currencyCode = currencyCode
+        self.photos = photos
+        self.onFilter = onFilter
+        self.onAdd = onAdd
+        self.onSelect = onSelect
+    }
+
+    private var visible: [OwnedItem] {
+        items.filter { filter == .active ? $0.status == .active : $0.status != .active }
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                CardSurface {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle(String(localized: "Daily Burn"))
+                        CostRateText(
+                            rate: summary.dailyBurn,
+                            currencyCode: currencyCode,
+                            style: .system(size: 36, weight: .semibold)
+                        )
+                        HStack(spacing: 20) {
+                            StatBlock(
+                                value: CurrencyFormat.string(summary.totalHeld, code: currencyCode),
+                                label: String(localized: "Total Held")
+                            )
+                            StatBlock(
+                                value: "\(summary.activeCount)",
+                                label: String(localized: "Items Active")
+                            )
+                            StatBlock(
+                                value: String(format: "%.0f", summary.avgDaysHeld),
+                                label: String(localized: "Avg Days")
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Picker(String(localized: "Filter"), selection: Binding(
+                    get: { filter },
+                    set: { onFilter($0) }
+                )) {
+                    Text(String(localized: "Active")).tag(Filter.active)
+                    Text(String(localized: "Archived")).tag(Filter.archived)
+                }
+                .pickerStyle(.segmented)
+
+                if visible.isEmpty {
+                    CardSurface {
+                        VStack(spacing: 8) {
+                            Image(systemName: "tray")
+                                .font(.title)
+                                .foregroundStyle(.secondary)
+                            Text(String(localized: "No items yet. Add the first one."))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 20)
+                    }
+                    .accessibilityIdentifier("items.empty")
+                } else {
+                    LazyVStack(spacing: 10) {
+                        ForEach(visible) { item in
+                            Button { onSelect(item) } label: {
+                                ItemRow(
+                                    item: item,
+                                    currencyCode: currencyCode,
+                                    photoData: photos[item.id]
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("item.row.\(item.id.uuidString)")
+                        }
+                    }
+                }
+            }
+            .padding()
+        }
+        .background(theme.background.ignoresSafeArea())
+        .navigationTitle("Longown")
+        .toolbar {
+            Button { onAdd() } label: {
+                Label(String(localized: "Add Item"), systemImage: "plus")
+            }
+            .accessibilityIdentifier("items.add")
+        }
+    }
+}
+
+private struct ItemRow: View {
+    @Environment(\.theme) private var theme
+
+    let item: OwnedItem
+    let currencyCode: String
+    let photoData: Data?
+
+    private var days: Int {
+        OwnershipEngine.daysHeld(of: item)
+    }
+
+    private var daily: Double {
+        OwnershipEngine.effectiveCost(of: item)
+    }
+
+    var body: some View {
+        CardSurface {
+            HStack(spacing: 12) {
+                ItemThumb(data: photoData, name: item.name, accent: theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(String(format: NSLocalizedString("%lld days · %@", comment: ""), days, CurrencyFormat.string(item.price, code: currencyCode)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 4)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(CurrencyFormat.string(daily, code: currencyCode))
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
+                    Text("/ \(String(localized: "day"))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}

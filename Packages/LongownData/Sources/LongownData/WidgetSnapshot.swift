@@ -22,6 +22,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public var activeCount: Int
     public var dailyBurn: Double
     public var totalHeld: Double
+    public var currencyCode: String
     public var topItems: [WidgetItemSnapshot]
 
     public init(
@@ -30,6 +31,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         activeCount: Int,
         dailyBurn: Double,
         totalHeld: Double,
+        currencyCode: String = "USD",
         topItems: [WidgetItemSnapshot]
     ) {
         self.schemaVersion = schemaVersion
@@ -37,6 +39,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         self.activeCount = activeCount
         self.dailyBurn = dailyBurn
         self.totalHeld = totalHeld
+        self.currencyCode = currencyCode
         self.topItems = topItems
     }
 }

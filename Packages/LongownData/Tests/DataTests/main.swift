@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import LongownCore
 import LongownData
 
@@ -39,30 +40,30 @@ let second = OwnedItem(
     endedAt: jan1, createdAt: jan1
 )
 
-await repo.add(first)
-await repo.add(second)
+try! await repo.add(first)
+try! await repo.add(second)
 
 do {
     print("[ItemRepository]")
-    let all = await repo.allItems()
+    let all = try! await repo.allItems()
     TestRunner.check(all.count == 2, "allItems count")
     TestRunner.check(all.first?.name == "Laptop", "allItems sorted by purchase date")
-    let fetched = await repo.item(id: first.id)
+    let fetched = try! await repo.item(id: first.id)
     TestRunner.check(fetched == first, "item(id:) returns exact value")
-    let active = await repo.activeCount()
+    let active = try! await repo.activeCount()
     TestRunner.check(active == 1, "retired item excluded from active count")
 
     var updated = first
     updated.statusRaw = ItemStatus.sold.rawValue
     updated.soldPrice = 900
-    await repo.update(updated)
-    let afterUpdate = await repo.item(id: first.id)
+    try! await repo.update(updated)
+    let afterUpdate = try! await repo.item(id: first.id)
     TestRunner.check(afterUpdate?.status == .sold, "update persists status")
-    let activeAfter = await repo.activeCount()
+    let activeAfter = try! await repo.activeCount()
     TestRunner.check(activeAfter == 0, "sold item excluded from active count")
 
-    await repo.remove(id: first.id)
-    let removed = await repo.item(id: first.id)
+    try! await repo.remove(id: first.id)
+    let removed = try! await repo.item(id: first.id)
     TestRunner.check(removed == nil, "remove deletes item")
 }
 
@@ -140,6 +141,27 @@ do {
         TestRunner.check(version == 99, "incompatible schema carries version")
     } catch {
         TestRunner.check(false, "unexpected backup error: \(error)")
+    }
+}
+
+// MARK: - PDFAssetExporter
+
+do {
+    print("[PDF]")
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    guard let context = CGContext(
+        data: nil, width: 120, height: 160, bitsPerComponent: 8,
+        bytesPerRow: 0, space: colorSpace,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ), let image = context.makeImage() else {
+        TestRunner.check(false, "test page CGImage creation")
+        TestRunner.finish()
+    }
+    if let pdf = PDFAssetExporter.export(pages: [image]) {
+        let header = String(bytes: pdf.prefix(5), encoding: .ascii) ?? ""
+        TestRunner.check(header == "%PDF-", "PDF export writes a valid header: \(header)")
+    } else {
+        TestRunner.check(false, "PDF export returned nil")
     }
 }
 

@@ -2,12 +2,12 @@ import Foundation
 import LongownCore
 
 public protocol ItemRepository: Sendable {
-    func allItems() async -> [OwnedItem]
-    func item(id: UUID) async -> OwnedItem?
-    func add(_ item: OwnedItem) async
-    func update(_ item: OwnedItem) async
-    func remove(id: UUID) async
-    func activeCount() async -> Int
+    func allItems() async throws -> [OwnedItem]
+    func item(id: UUID) async throws -> OwnedItem?
+    func add(_ item: OwnedItem) async throws
+    func update(_ item: OwnedItem) async throws
+    func remove(id: UUID) async throws
+    func activeCount() async throws -> Int
 }
 
 /// Test/seeding repository. SwiftData replaces it in the shipping app.
@@ -16,27 +16,27 @@ public actor InMemoryItemRepository: ItemRepository {
 
     public init() {}
 
-    public func allItems() async -> [OwnedItem] {
+    public func allItems() async throws -> [OwnedItem] {
         items.values.sorted { $0.purchasedAt > $1.purchasedAt }
     }
 
-    public func item(id: UUID) async -> OwnedItem? {
+    public func item(id: UUID) async throws -> OwnedItem? {
         items[id]
     }
 
-    public func add(_ item: OwnedItem) async {
+    public func add(_ item: OwnedItem) async throws {
         items[item.id] = item
     }
 
-    public func update(_ item: OwnedItem) async {
+    public func update(_ item: OwnedItem) async throws {
         items[item.id] = item
     }
 
-    public func remove(id: UUID) async {
+    public func remove(id: UUID) async throws {
         items.removeValue(forKey: id)
     }
 
-    public func activeCount() async -> Int {
+    public func activeCount() async throws -> Int {
         items.values.filter { $0.status == .active }.count
     }
 }
