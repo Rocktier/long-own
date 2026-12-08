@@ -43,6 +43,12 @@
    - **首页卡片「养成刻度环」**：每张物品卡片右侧日均价旁增加 18pt 极简细环，反映向下一里程碑推进进度；跌破 `$1.00/day` 满环点亮 `#9ED4F2` 微光。
    - **物理「锯齿小票 / 资产吊牌」海报（`ShareStudioView`）**：用自定义 SwiftUI `Shape` 绘制锯齿边缘 + 顶部吊牌打孔 + 等宽条码装饰条，将 `Milestone Journey` 做成真实可晒的物理长期持有小票。
    - **封面卡片缩放转场（可选增强）**：在 `ItemsView` → `ItemDetailView` 间加入 `@Namespace` + `matchedGeometryEffect`（或 iOS 18 `.navigationTransition(.zoom)` 可用性分支），确保不破坏多语言 XCUITest 元素定位。
+6. **极致动效与编辑级审美微雕（Apple Design Award 级打磨，全受 `AmbientMotion.isUITesting` 与 `reduceMotion` 守卫）**
+   - **3D 微倾与高光掠过（`ShareStudioView` / Hero 卡）**：手指按住分享海报拖动时产生 ±6° `rotation3DEffect` 倾角，表面划过 8% 透明斜向金属/相纸高光，松手 spring（`response: 0.45, dampingFraction: 0.72`）弹性回正。
+   - **衰减曲线顺滑描边（`CostDecayChart`）**：进入详情页时曲线用 `Path.trim(from: 0, to: 1)` 在 `0.65s`（`easeOut`）内从 Day 1 高点俯冲滑落至今日低点，末端圆点仅做单次微脉冲（禁用 `repeatForever`）。
+   - **金融级多字号金额排版 + 同心圆角**：金额改为三级排版（币符缩至 55% 顶对齐 + 整数大号 Semibold + 小数缩至 70% 且 75% 透明度）；卡片嵌套严格遵守同心圆角（`innerRadius = outerRadius - padding`）。
+   - **「退役 / 卖出」静谧印章结案仪式**：标记 `Retired` / `Sold` 时以极简线框印章轻落（如 `RETIRED · DAY 620`）+ `.sensoryFeedback(.success)` + 画面微暗定格，顺势浮出分享卡预览，禁用浮夸彩带。
+   - **滚动吸顶压缩与错落入场**：首页上滑时顶部 `Daily Cost` 平滑缩进导航栏；切换 `Active / Archived` 时卡片以 `0.03s` 错落延迟 + `8pt` 微位移柔和进场。
 
 ---
 
