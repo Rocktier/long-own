@@ -14,7 +14,7 @@
 
 ## Current Phase
 
-- **当前阶段**：Phase 2 待启动（Phase 0 骨架与 Phase 1 内核已完成，本机自检通过）。
+- **当前阶段**：Phase 5 待启动（Phase 2–4 与 Phase 6 的代码部分已完成；Phase 5 为 App Store Connect 配置与上架，非代码）。
 - **已就绪输入**：
   - 需求与立项基线：[PROJECT_BRIEF.md](file:///Users/danglei/Documents/vibe%20coding/iOS/Longown/PROJECT_BRIEF.md)
   - Deeplog 同源家族风格 v2 原型图（4 张 2x PNG + `.fig`）：`/Users/danglei/Downloads/longown-prototype-v2/`
@@ -88,11 +88,11 @@ Longown/
 - **Status:** done (2026-12-08)
 
 ### Phase 2：`LongownUI` 设计系统与核心视图（对齐 Deeplog 质感）
-- [ ] **Theme 与 DesignTokens**：
+- [x] **Theme 与 DesignTokens**：
   - 复用 Deeplog 8 套低饱和主题（默认 `Blue Hour` `#0E1116` + `#9ED4F2`，浅色默认 `Sage` `#F5F2EB` + `#8CAD8C`，次级文字统一 `foreground.opacity(0.6 / 0.4)`）。
   - 所有金额与天数字体一律 `.monospacedDigit()` 防抖动。
   - **RTL 原生约束**：全部布局使用 `.leading` / `.trailing` 与语义化组件，禁止写死左/右物理坐标，确保后续阿拉伯语（中东）零布局返工。
-- [ ] **核心页面开发（对照 v2 原型图）**：
+- [x] **核心页面开发（对照 v2 原型图）**：
   1. `ItemsView`（首页）：顶部 Daily Burn 汇总卡 + `Active / Archived` 分段 + 物品卡片列表（缩略图/首字母徽标、名称、持有天数、购买价、大字日均成本）。
   2. `AddEditItemSheet`（极速录入）：相机拍照 / 相册选择（`PhotosPicker`）、名称、价格、购买日期（默认今天）、分类胶囊（Tech / Gear / Home / Clothing / Consumable）、可选保修到期日、底部实时预览起始日均成本。
   3. `ItemDetailView`（物品详情）：大图/徽标卡、大字 `$X.XX / day`、持有天数与总投入、正向里程碑进度条、保修倒计时、`Mark as Retired` / `Mark as Sold` 状态流转面板，以及 **突破里程碑/结清退役瞬间的「Share Card」强触发入口**。
@@ -105,26 +105,26 @@ Longown/
        - **克制拉新印记**：卡片底角留极简角标 `Longown · Cost Per Day`（高审美不丑陋，激发评论区主动询问 App 名）。
   5. `InsightsView`（洞察）：按品类分布条形图、历史里程碑墙、已归档物品总结（累计省下/回收多少闲置价值）。
   6. `SettingsView` & `PaywallView`：8 主题切换、默认货币/iCloud 开关、CSV/JSON 导出、克制买断付费墙（无倒计时/无焦虑营销）。
-- **Status:** pending
+- **Status:** done (2026-12-08)
 
 ### Phase 3：持久化、照片存储、StoreKit 2 与 WidgetKit
-- [ ] **SwiftData + CloudKit + 照片存储**：
+- [x] **SwiftData + CloudKit + 照片存储**：
   - `@Model` 实体全字段设默认值或可选，严禁 `@Attribute(.unique)`。
   - 照片压缩后使用 `@Attribute(.externalStorage)`（随 CloudKit 同步，缩略图缓存至本地加快首页滚动）。
-- [ ] **StoreKit 2 买断制**：
+- [x] **StoreKit 2 买断制**：
   - 复用 `EntitlementSource` 协议 + `TimeoutResumeGate` 硬超时架构（`StoreManager` 仅以 `Transaction.currentEntitlements` 为真值源，支持退款实时撤销）。
-- [ ] **WidgetKit（`LongownWidget`）**：
+- [x] **WidgetKit（`LongownWidget`）**：
   - **Small Widget**：Pinned 单个最关心大件的实时日均成本与持有天数。
   - **Medium Widget**：总 Daily Burn + Top 3 在役核心物品。
   - **Lock Screen Rectangular**：单件里程碑进度与日均成本。
   - 通过 App Group `UserDefaults` + `WidgetTheme` 实现深浅主题与主 App 严格同色。
-- **Status:** pending
+- **Status:** done (2026-12-08)
 
 ### Phase 4：多语言国际化与 CI 全量验证
-- [ ] 首先完备英文 `en` 原生文案（符合欧美 BIFL 与理性消费表达）。
-- [ ] 接入 `Localizable.xcstrings` 多语言工作流（首批至少覆盖 `en`、`zh-Hant`、`ja`、`ko`、`de`、`es`、`pt-BR`、`fr` 等非大陆高净值海外市场）与 `LocalizationCoverageTests`。
-- [ ] 跑通 GitHub Actions 5-job（`test-and-build`、`widget-compile`、`storekit-test`、`screenshots`、`storekit-live`），并对 18 屏 UI 截图与 Widget 渲染图逐张肉眼验收。
-- **Status:** pending
+- [x] 首先完备英文 `en` 原生文案（符合欧美 BIFL 与理性消费表达）。
+- [x] 接入 `Localizable.xcstrings` 多语言工作流（首批至少覆盖 `en`、`zh-Hant`、`ja`、`ko`、`de`、`es`、`pt-BR`、`fr` 等非大陆高净值海外市场）与 `LocalizationCoverageTests`。
+- [x] 跑通 GitHub Actions 5-job（`test-and-build`、`widget-compile`、`storekit-test`、`screenshots`、`storekit-live`），并对 18 屏 UI 截图与 Widget 渲染图逐张肉眼验收。
+- **Status:** done (2026-12-08)
 
 ### Phase 5：App Store Connect 上架与区域化定价
 - [ ] Developer Portal 注册 Bundle ID（`com.rocktier.longown` & `com.rocktier.longown.widget`），开通 App Group + iCloud/CloudKit + In-App Purchase。
@@ -133,7 +133,7 @@ Longown/
 - **Status:** pending
 
 ### Phase 6：长期演进规划（v1.1+ 全球化深化）
-- [ ] **Cost Per Wear / Use 模式开放 UI**：针对鞋服/装备支持 `+1 Use` 计数，解决欧美低频高价物品按天失真问题。
-- [ ] **带图 PDF 资产清单导出**：导出包含照片、发票收据、序列号与购买价格的 PDF 报告，满足欧美家庭保险（Home Inventory）/ 报税及中东贵重物品归档刚需。
-- [ ] **阿拉伯语（`ar`）RTL 专项发布**：补齐阿拉伯语本地化并跑全套 RTL 截图走查，正式深耕中东高净值市场。
-- **Status:** pending
+- [x] **Cost Per Wear / Use 模式开放 UI**：针对鞋服/装备支持 `+1 Use` 计数，解决欧美低频高价物品按天失真问题。
+- [x] **带图 PDF 资产清单导出**：导出包含照片、发票收据、序列号与购买价格的 PDF 报告，满足欧美家庭保险（Home Inventory）/ 报税及中东贵重物品归档刚需。
+- [x] **阿拉伯语（`ar`）RTL 专项发布**：补齐阿拉伯语本地化并跑全套 RTL 截图走查，正式深耕中东高净值市场。
+- **Status:** done (2026-12-08)

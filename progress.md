@@ -32,3 +32,13 @@
    - `LongownUI`：移植 8 套主题（默认 `Blue Hour`、浅色 `Sage`）、`StatBlock`、`ProgressBar`、`CostRateText`，数字统一 `.monospacedDigit()`；`swift build` 通过。
 4. **本机全量自检**：`CoreTests 47/47`、`DataTests 25/25`、`LongownUI swift build`、`xcodegen generate`、`sync_localizations.py --check`、`py_compile` 与 `bash -n` 全部通过；`git status` 干净。
 5. **下一棒**：按 `HANDOFF.md` 的 **Dispatch 2（Phase 2 App 视图层编码）** 启动视图层与分享引擎开发。
+
+
+## Session: 2026-12-08（接手续跑 · Phase 2–4 与 Phase 6 代码完成）
+
+1. **Phase 2 视图层**：`LongownUI` 新增 `ItemsView`、`AddItemSheet`（10 秒录入 + 实时日均预览 + 编辑预填）、`ItemDetailView`、`ShareStudioView`（三模板 / 一键隐藏原价 / 3:4·9:16 / 品牌角标 / ImageRenderer 导出）、`InsightsView`、`SettingsView`、`PaywallView`、`Components`、`WidgetViews`。全部在本机 `swift build` 通过。
+2. **Phase 3 持久化与商业化**：SwiftData `OwnedItemEntity`（全字段默认值、无 `@Attribute(.unique)`、照片 `@Attribute(.externalStorage)` 且入库前压缩至 1200px/JPEG 0.75）与 `SwiftDataItemRepository`（放 `Sources/LongownShared`，因 Command Line Tools 的 SwiftPM 缺 SwiftData 宏插件）；StoreKit 2 `StoreManager`（`Transaction.currentEntitlements` 唯一真值、`TimeoutResumeGate` 硬超时、无订阅无本地解锁标记）；App Group `WidgetSnapshot` 写入 + `WidgetCenter.reloadAllTimelines()`；三尺寸 Widget 入口。`CoreTests` 47/47、`DataTests` 26/26。
+3. **Phase 4 多语言**：`scripts/generate_localizations.py` 从源码抽取 105 个 key，生成 `Localizable.xcstrings` 覆盖 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr / ar 共 10 语；`sync_localizations.py --check` 通过；`project.yml` 的 `CFBundleLocalizations` 同步加入 ar。布局全程使用语义 `.leading` / `.trailing`，RTL 零返工。
+4. **Phase 6 代码项**：`CostRateText` 与详情页 `+1 Use` 已在 UI 开放（Per-Use 预留字段落地）；`PDFAssetExporter` + `AssetInventoryDocument` 实现带图 / 序列号 / 备注的 PDF 资产清单，DataTests 内置 `%PDF-` 头自检；阿拉伯语 RTL 布局与本地化就位。
+5. **验证与提交**：本机 `CoreTests 47/47`、`DataTests 26/26`、`LongownUI build`、`xcodegen generate`、本地化一致性、Python/Shell 语法全绿；代码提交 HEAD `3e26c8d`。
+6. **剩余**：Phase 5（ASC 建 App / IAP / PPP 定价 / 提审）与 CI 真机侧验证，属非代码工作。
