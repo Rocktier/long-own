@@ -28,7 +28,7 @@
 > A（推送与首轮 CI）与 B（Portal/ASC 建档）均已完成。剩余为云端发包与 ASC 元数据，按 **1 → 4** 推进：
 
 1. **前置：配置 GitHub Actions Secrets（用户负责）**
-   - 在 `https://github.com/Rocktier/long-own/settings/secrets/actions` 配置 `ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`，以及 workflow 引用的 P12 相关 secret。
+   - 在 `https://github.com/Rocktier/long-own/settings/secrets/actions` 配置且**仅需** 4 项：`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`（已核实 workflow 无 P12 引用）。
    - 当前 `gh secret list` 为空；未配置前 `archive-check.yml` / `release.yml` / `asc-status.yml` 不可运行。
 
 2. **签名与包体检**
@@ -55,8 +55,8 @@
 - Open Risks / Blockers:
   1. 远端仓库为 public：不得提交任何私钥、p8/p12、ASC 凭证或真实 secret；当前仓库仅含代码与占位/公开配置。
   2. GitHub Actions `ASC_*` secrets 仍由用户在网页侧配置，未落盘；未配置前 `archive-check` / `release` / `asc-status` 不可用。
-  3. `ci.yml` 三个必跑 job 已全绿；`screenshots` / `storekit-live` 仅手动触发，尚未验收。
-  4. 本机 git 与远端曾因网络故障改用 Git Data API 推送，本地 HEAD 与远端 SHA 可能不一致；网络恢复后需 `git fetch origin && git reset --hard origin/master` 同步。
+  3. `ci.yml` 三个必跑 job 已全绿；`screenshots` / `storekit-live` 手动 run `48004785558` 已触发，待验收。
+  4. 本机 git 曾因网络故障改用 Git Data API 推送；现已 `git fetch origin && git reset --hard origin/master` 同步，SHA 一致。
   5. IAP 的 PPP 分区定价尚未手工细化（当前沿用 Apple 自动换算）；提审前需复核东南亚价格。
 
 ---

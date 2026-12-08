@@ -53,3 +53,5 @@
 
 6. **CI 全绿**：run `48001416759`（`test-and-build` ✓ / `storekit-test` ✓ / `widget-compile` ✓）。修复链：`NSValue` 跨 SDK 标签 → `beginPDFPage(nil)`；删除未用静态 formatter；`ContentView` 加 `@Bindable` + `add(draft:)`；XCUITest `@MainActor`；测试 target 跨模块断言移除；付费按钮保持可点；tab 定位加索引兜底。`PaywallTapUITests` 与 `SimulatorCoverageUITests` 均通过。
 7. **待办**：GitHub Actions `ASC_*` secrets 仍为空（用户网页侧配置）；随后跑 `archive-check.yml` → `release.yml` → `asc-status.yml` 并提审。
+
+8. **手动 CI 已触发**：`gh workflow run ci.yml` → run `48004785558`（`screenshots` + `storekit-live`）。核实 workflow 仅需 4 个 `ASC_*` secrets（无 P12）。`git fetch origin && git reset --hard origin/master` 同步完成，本地与远端 SHA 一致。
