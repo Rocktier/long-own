@@ -119,3 +119,5 @@ jobs:
         with:
           name: Longown-ipa
           path: build/*.ipa
+
+# workflow index refresh 2026-12-09
