@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-09（`dispatch-3.5` 已合入 master；暗色文字修复经 `48298378401` 5/5 复验；第一性原理 App Icon 已入库；4 个 ASC secrets 已配置；`archive-check` `48301663407` 签名链路通过；build 1 上传中）
+> **更新于**：2026-12-09（**1.0 与 Longown Pro 均已提交审核 `WAITING_FOR_REVIEW`**；build 1 `VALID`；App Icon、10 张带注释宣传图、4 个 ASC secrets、App 隐私「不收集数据」全部就绪）
 
 ---
 
@@ -16,7 +16,7 @@
 | 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`；`origin` = `https://github.com/Rocktier/long-own.git`（**public**，已推送）。仓库不含任何凭证；4 个 `ASC_*` secrets 已写入 GitHub Actions（2026-12-09） |
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
-| Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、基准价 $6.99，已回填 `Configuration.storekit` |
+| Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、$6.99、10 语本地化、审核截图与 174 区可用性已配；**1.0 (build 1) 与 IAP 同提交单 `84cf3be9`，均 `WAITING_FOR_REVIEW`** |
 | 云端 CI 状态 | `dispatch-3.5` 5-job `48298378401` **5/5 全绿**（暗色文字修复 + Icon 编译 + 10 屏截图）；`archive-check` `48301663407` 通过（appex profile 含 `iCloud.com.rocktier.longown`）；master 已合入 `dispatch-3.5` |
 
 ---
@@ -57,7 +57,7 @@
 
 ### Dispatch 4 · Phase 5 合入主干、签名体检、打包上传与提审
 
-> **状态（2026-12-09）**：步骤 0 完成（暗色复验 + Icon + 合入 master）；步骤 1 完成（4 个 secrets）；步骤 2 完成（archive-check 通过）；步骤 3 进行中（build 1 上传）；步骤 4 待 ASC prepare/screenshots/submit。
+> **状态（2026-12-09）**：步骤 0–4 全部完成——暗色复验、Icon、合入 master、secrets、archive-check、build 1、10 张 ASO 图、App 隐私、App + IAP 提审；剩余：等审核、真机四项、IAP 东南亚 PPP 细化。
 
 > **极简人工原则（最高红线）**：能不让用户操作就不让用户操作！网页建档、GitHub Secrets 配置、PPP 定价、元数据填写、上传截图与提审**一律由 Agent 通过 `ego-browser` 或 `gh`/API 脚本全权执行**；**用户仅负责账号登录与二次验证（2FA）**（遇登录态过期即 `await task.handOff()` 请用户登录后恢复接管）。
 
@@ -89,6 +89,14 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-09 · build 1 上传 + App + IAP 提审（WAITING_FOR_REVIEW）
+
+- Last Task: `release.yml` build 1 → ASC `prepare` / `screenshots` / `submit`；撤回首次仅 App 的提交，改为 App + IAP 同单重提
+- Verified: release `48302552120` ✅；**`build 1 | VALID | expired=False`**；`asc-release` 本地脚本 prepare/screenshots/submit 全成功
+- ASC 关键 ID: 版本 `1d0407d4`；截图集 `b6108a8b`（10 张 `COMPLETE`）；IAP `6844371362`（`MISSING_METADATA` → `WAITING_FOR_REVIEW`）；合并提交单 `84cf3be9`；首次提交单 `bae8ccb3` 已 `COMPLETE`（撤回）
+- 配置: 主分类 `PRODUCTIVITY`；版权 `© 2026 Rocktier`；内容版权 `DOES_NOT_USE_THIRD_PARTY_CONTENT`；免费价格 schedule；年龄分级全 NONE；App 隐私「不收集数据」已发布；隐私 URL `/privacy/longown`（11 语）；IAP $6.99 + 11 语本地化 + 174 区可用性
+- 已知遗留: en-US `whatsNew` 被 ASC 锁定为 0（首版允许）；IAP 东南亚 PPP 未细分（当前美区基准自动换算）；`/privacy/longown` 页面已由用户在官网部署
 
 ### 2026-12-09 · 暗色修复复验 + App Icon + Secrets + 合并 + 签名体检
 

@@ -64,3 +64,13 @@
 | **日韩（JP/KR）** | ① 「コスパ / 가성비」（性价比回本感）+ 断舍离；② **日元/韩元大面额数字无小数**（`¥198,000` / `₩2,500,000`）；③ 热衷在 X/INS 晒高审美极简图。 | ① `CurrencyFormat` 对 JPY/KRW/VND 强制 0 小数位 + UI `minimumScaleFactor` 防大数字溢出；② 1.1 复用 Deeplog 海报组件上线「回本分享卡」。 |
 | **东南亚（SG/MY/TH/ID/VN）** | ① 购买力平价敏感（对 $6.99+ 一次性支付门槛高）；② 线下小票易褪色，拍照存保修凭证据强需求；③ 老机型存储偏紧。 | ① ASC 上架启用分区 PPP 阶梯定价；② 模型预留收据照片与保修期字段；③ 图片严格压缩 + 缩略图缓存。 |
 | **中东（AE/SA 等阿语区）** | ① **RTL 从右到左布局**；② 贵重物品（名表/奢品/数码）序列号与资产盘点；③ 多语言下数字/币符隔离。 | ① Phase 2 UI 强制 `.leading`/`.trailing` 语义布局（禁写死左右），为 1.1 `ar` 上线零返工铺路；② 禁止手动拼货币字符串。 |
+
+## 5. ASC API 实操记录（Longown 1.0，2026-12-09）
+
+- **IAP v2 资源**：列表 `/apps/{id}/inAppPurchasesV2`；本地化 POST `/inAppPurchaseLocalizations`，关系名是 `inAppPurchaseV2`（不是 `inAppPurchase`）；价格表 POST `/inAppPurchasePriceSchedules`（不带 `/v2`），关系 `inAppPurchase` + `baseTerritory` + `manualPrices`（inline `inAppPurchasePrices`）。
+- **IAP 可用性**：POST `/inAppPurchaseAvailabilities`，关系 `inAppPurchase` + `availableTerritories`（必须显式列出 174 个 territory，剔除 `CHN`）。
+- **IAP 提审必须与 App 版本同单**：`reviewSubmissionItems` 支持 `appStoreVersion` 与 `inAppPurchaseVersion`；提交单进入 `WAITING_FOR_REVIEW` 后不能再加 item，API 也不能撤回（DELETE/PATCH false 均 403/409）。只能网页点「将此版本从审核中移除」，再从 API 重建提交单。
+- **首版 en-US whatsNew 被锁**：既有 primary localization PATCH `whatsNew` 返回 409 `cannot be edited at this time`，且不可删除；其余语种新建时写入成功。首版允许为空。
+- **年龄分级新 schema**：`ageRatingDeclarations` 只允许 UPDATE；必填布尔项：`unrestrictedWebAccess`、`lootBox`、`socialMedia`、`parentalControls`、`userGeneratedContent`、`messagingAndChat`、`advertising`、`gambling`、`ageAssurance`、`healthOrWellnessTopics`；枚举项用 `NONE`（含 `gunsOrOtherWeapons`）。`gamblingAndContests`、`augmentedReality`、`news`、`blockchain`、`casinoGambling` 已不存在。
+- **App 价格免费**：`/appPricePoints?filter[territory]=USA` 找 `customerPrice=0.0`，POST `/appPriceSchedules`，inline id 用 `${...}` 形式。
+- **提交前置**：copyright、`contentRightsDeclaration`、免费价格 schedule、App 隐私发布缺一都会在 `reviewSubmissionItems` 返回关联错误。

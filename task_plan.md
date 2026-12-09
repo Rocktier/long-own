@@ -14,7 +14,7 @@
 
 ## Current Phase
 
-- **当前阶段**：Phase 5 待启动（Phase 2–4 与 Phase 6 的代码部分已完成；Phase 5 为 App Store Connect 配置与上架，非代码）。
+- **当前阶段**：Phase 5 已收口——1.0 与 Longown Pro 内购均已提交审核 `WAITING_FOR_REVIEW`（build 1 VALID）。剩余：等审核、真机四项、IAP 东南亚 PPP 细化。
 - **已就绪输入**：
   - 需求与立项基线：[PROJECT_BRIEF.md](file:///Users/danglei/Documents/vibe%20coding/iOS/Longown/PROJECT_BRIEF.md)
   - Deeplog 同源家族风格 v2 原型图（4 张 2x PNG + `.fig`）：`/Users/danglei/Downloads/longown-prototype-v2/`
@@ -127,10 +127,10 @@ Longown/
 - **Status:** done (2026-12-08)
 
 ### Phase 5：App Store Connect 上架与区域化定价
-- [ ] Developer Portal 注册 Bundle ID（`com.rocktier.longown` & `com.rocktier.longown.widget`），开通 App Group + iCloud/CloudKit + In-App Purchase。
-- [ ] App Store Connect 建 App（定名 `Longown - Cost Per Day Tracker`，**销售区域剔除中国大陆**），创建一次性买断 IAP 商品并配置 **PPP 购买力平价分区定价**（美欧日标准价，东南亚适度下调提升转化）。
-- [ ] 复用 `compose-store-screenshots.swift` 生成暖纸白撞色 6.9" 宣传图 10 张，配置多语言元数据与隐私政策 URL，完成提审。
-- **Status:** pending
+- [x] Developer Portal 注册 Bundle ID（`com.rocktier.longown` & `com.rocktier.longown.widget`），开通 App Group + iCloud/CloudKit + In-App Purchase。
+- [x] App Store Connect 建 App（定名 `Longown - Cost Per Day Tracker`，**销售区域剔除中国大陆**），创建一次性买断 IAP 商品；基准价 $6.99 已设，**东南亚 PPP 细分仍待补**。
+- [x] 复用 `compose-store-screenshots.swift` 生成暖纸白撞色 6.9" 宣传图 10 张，配置多语言元数据与隐私政策 URL，完成提审（App + IAP 同一提交单 `84cf3be9`，`WAITING_FOR_REVIEW`）。
+- **Status:** done (2026-12-09，等待审核)
 
 ### Phase 6：长期演进规划（v1.1+ 全球化深化）
 - [x] **Cost Per Wear / Use 模式开放 UI**：针对鞋服/装备支持 `+1 Use` 计数，解决欧美低频高价物品按天失真问题。

@@ -85,3 +85,14 @@
 6. **ASC 工具链**：移植 `scripts/asc_release.py` + `.github/workflows/asc-release.yml`（默认 1.0 / build 1，11 个 ASC locale），并补 `docs/asc/appstore-copy-i18n.md`（Name/Subtitle/Promo/Keywords/Description/What's New，10 语全齐，selfcheck 无缺失）；prepare 增加主分类 `PRODUCTIVITY`、隐私政策 URL、copyright。
 7. **ASO 宣传图**：从 green run 下载真迹截图，合成 `docs/asc/screenshots/aso-v1/annotated-01..10.png`（1320×2868，暖纸白 + 短钩子 + 注释），已入库（`260abec`）。
 8. **进行中**：`release.yml` build 1（`48302552120`）。
+
+## Session: 2026-12-09（build 1 + App/IAP 提审 · WAITING_FOR_REVIEW）
+
+1. **build 1**：`release.yml -f build_number=1`（`48302552120`）→ `Uploaded LongownApp`；ASC 处理约 2 分钟后 `build 1 | VALID | expired=False`。
+2. **ASC prepare**：版本 1.0 复用、挂 build 1；11 个 locale 商店字段写入。en-US 既有本地化 `whatsNew` 被 ASC 锁定（首版允许为空），其余 10 语通过新建 POST 写入；图片、关键词、描述均落库。
+3. **App 级配置**：主分类 `PRODUCTIVITY`；版权 `© 2026 Rocktier`；内容版权 `DOES_NOT_USE_THIRD_PARTY_CONTENT`；免费 price schedule；年龄分级全 NONE（新 schema 必填项补齐）；App 隐私问卷「不收集数据」+ 发布；隐私 URL 11 语统一 `/privacy/longown`（页面已由用户部署，200）。
+4. **截图**：10 张 `annotated-01..10.png`（1320×2868）上传，`b6108a8b` 全部 `COMPLETE`。
+5. **IAP**：10+1 语本地化、$6.99 price schedule、审核截图、174 区可用性 → `MISSING_METADATA` → `READY_TO_SUBMIT`。
+6. **提审**：首次 App-only 提交 → 发现 IAP 未入单；API 不允许撤回提交单，用网页「将此版本从审核中移除」把版本置 `DEVELOPER_REJECTED`，再用 API 新建提交单 `84cf3be9`，同时加入 `appStoreVersion` 与 `inAppPurchaseVersion`，提交成功。
+7. **核验**：`1.0 | WAITING_FOR_REVIEW`、IAP `WAITING_FOR_REVIEW`、提交单 `84cf3be9 | WAITING_FOR_REVIEW`、`build 1 | VALID`。
+8. **剩余**：等审核；真机四项；IAP 东南亚 PPP 细分；en-US whatsNew 为空（首版可接受）。
