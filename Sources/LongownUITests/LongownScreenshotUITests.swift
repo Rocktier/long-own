@@ -98,12 +98,20 @@ final class LongownScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         snap("03-item-detail")
 
-        if !detailShare.isHittable {
+        // 详情页高度会随 Hero/衰减卡变化，一次 swipe 未必到底；盲点不可见坐标会静默落空。
+        for _ in 0..<4 where !detailShare.isHittable {
             app.swipeUp()
+            _ = detailShare.waitForExistence(timeout: 1)
+        }
+        guard detailShare.isHittable else {
+            print("=== DETAIL SHARE NOT HITTABLE · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Detail share entry not hittable")
+            return
         }
         detailShare.tap()
         let save = app.buttons["share.save"]
-        guard save.waitForExistence(timeout: 10) else {
+        guard save.waitForExistence(timeout: 15) else {
             XCTFail("Share studio missing")
             return
         }
