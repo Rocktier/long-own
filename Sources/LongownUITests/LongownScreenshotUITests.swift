@@ -111,7 +111,15 @@ final class LongownScreenshotUITests: XCTestCase {
         }
         detailShare.tap()
         let save = app.buttons["share.save"]
-        guard save.waitForExistence(timeout: 15) else {
+        var opened = save.waitForExistence(timeout: 8)
+        if !opened {
+            snap("04-share-missing")
+            print("=== SHARE SHEET NOT OPENED AFTER TAP · hierarchy ===")
+            print(app.debugDescription)
+            if detailShare.isHittable { detailShare.tap() }
+            opened = save.waitForExistence(timeout: 10)
+        }
+        guard opened else {
             XCTFail("Share studio missing")
             return
         }
