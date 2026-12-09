@@ -22,7 +22,7 @@ struct ContentView: View {
             .tint(theme.accent)
             .environment(\.theme, theme)
             .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
-            .preferredColorScheme(themeController.followSystem ? nil : (theme.appearance == .dark ? .dark : .light))
+            .preferredColorScheme(theme.appearance == .dark ? .dark : .light)
             // 每个 sheet 只挂在一个 presenter 上：同一 presenter 同时只能存在一个 sheet，
             // 叠放会被 iOS 静默丢弃。编辑/分享挂在详情 sheet 内，付费挂在 Settings 与 Add sheet 内。
             .sheet(isPresented: $model.showingAdd) {
