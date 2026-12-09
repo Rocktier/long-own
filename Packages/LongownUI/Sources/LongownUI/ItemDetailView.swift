@@ -14,6 +14,7 @@ public struct ItemDetailView: View {
     private let onEdit: () -> Void
     private let onShare: (ShareTemplate) -> Void
     private let onAddUse: () -> Void
+    private let onClose: (() -> Void)?
 
     @State private var feedbackTick = 0
 
@@ -25,7 +26,8 @@ public struct ItemDetailView: View {
         onSold: @escaping () -> Void,
         onEdit: @escaping () -> Void,
         onShare: @escaping (ShareTemplate) -> Void,
-        onAddUse: @escaping () -> Void
+        onAddUse: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         self.item = item
         self.currencyCode = currencyCode
@@ -35,6 +37,7 @@ public struct ItemDetailView: View {
         self.onEdit = onEdit
         self.onShare = onShare
         self.onAddUse = onAddUse
+        self.onClose = onClose
     }
 
     private var days: Int { OwnershipEngine.daysHeld(of: item) }
@@ -167,6 +170,12 @@ public struct ItemDetailView: View {
         )
         .navigationTitle(item.name)
         .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "Close")) { onClose() }
+                        .accessibilityIdentifier("detail.close")
+                }
+            }
             Button(String(localized: "Edit")) { onEdit() }
         }
     }

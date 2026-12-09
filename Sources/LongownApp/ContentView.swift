@@ -37,7 +37,8 @@ struct ContentView: View {
                                 currencyCode: model.currencyCode,
                                 photos: model.photos,
                                 initialTemplate: template,
-                                onExport: { model.saveShareImage($0) }
+                                onExport: { model.saveShareImage($0) },
+                                onClose: { model.shareTemplate = nil }
                             )
                         }
                         .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
@@ -177,7 +178,8 @@ struct ContentView: View {
             onSold: { sellItem = item },
             onEdit: { model.editingItem = item },
             onShare: { model.shareTemplate = $0 },
-            onAddUse: { Task { await model.addUse(item) } }
+            onAddUse: { Task { await model.addUse(item) } },
+            onClose: { model.selectedItem = nil }
         )
     }
 

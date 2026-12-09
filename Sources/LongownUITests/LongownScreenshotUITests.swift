@@ -145,15 +145,39 @@ final class LongownScreenshotUITests: XCTestCase {
         snap("06-share-tall")
 
         app.buttons["share.close"].tap()
+        let sheetGone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: save
+        )
+        if XCTWaiter().wait(for: [sheetGone], timeout: 5) != .completed {
+            snap("07-share-stuck")
+            print("=== SHARE SHEET DID NOT DISMISS · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Share sheet did not dismiss")
+            return
+        }
+
+        // 关闭分享后回到详情 sheet，再关详情才回列表。
+        let detailClose = app.buttons["detail.close"]
+        if detailClose.waitForExistence(timeout: 5) {
+            detailClose.tap()
+        } else {
+            app.swipeDown()
+        }
 
         // Archived segment
         let filter = app.segmentedControls["items.filter"]
-        if waitElement(filter) {
-            filter.buttons.element(boundBy: 1).tap()
-            Thread.sleep(forTimeInterval: 0.5)
-            snap("07-archived")
-            filter.buttons.element(boundBy: 0).tap()
+        guard waitElement(filter, timeout: 5) else {
+            snap("07-filter-missing")
+            print("=== ITEMS FILTER NOT VISIBLE · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Items list not reachable after closing sheets")
+            return
         }
+        filter.buttons.element(boundBy: 1).tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        snap("07-archived")
+        filter.buttons.element(boundBy: 0).tap()
 
         tab("tab.insights", index: 1).tap()
         Thread.sleep(forTimeInterval: 0.5)
@@ -163,6 +187,13 @@ final class LongownScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         snap("09-settings")
 
+        guard app.buttons["settings.pro"].waitForExistence(timeout: 5) else {
+            snap("09-settings-no-pro")
+            print("=== SETTINGS.PRO MISSING · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Pro entry missing in settings")
+            return
+        }
         app.buttons["settings.pro"].tap()
         if waitElement(app.buttons["paywall.buy"]) {
             Thread.sleep(forTimeInterval: 0.5)

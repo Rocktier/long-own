@@ -32,6 +32,8 @@ public struct ShareStudioView: View {
     private let currencyCode: String
     private let photos: [UUID: Data]
     private let onExport: (Data) -> Void
+    /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 在 toolbar 点击下可能不生效，由宿主直接清绑定。
+    private let onClose: (() -> Void)?
 
     @State private var template: ShareTemplate
     @State private var hidePrice = false
@@ -45,7 +47,8 @@ public struct ShareStudioView: View {
         currencyCode: String,
         photos: [UUID: Data] = [:],
         initialTemplate: ShareTemplate = .singleItem,
-        onExport: @escaping (Data) -> Void
+        onExport: @escaping (Data) -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         self.items = items
         self.summary = summary
@@ -53,6 +56,7 @@ public struct ShareStudioView: View {
         self.photos = photos
         self._template = State(initialValue: initialTemplate)
         self.onExport = onExport
+        self.onClose = onClose
     }
 
     private var featured: OwnedItem? {
@@ -135,8 +139,10 @@ public struct ShareStudioView: View {
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
         .toolbar {
-            Button(String(localized: "Close")) { dismiss() }
-                .accessibilityIdentifier("share.close")
+            Button(String(localized: "Close")) {
+                if let onClose { onClose() } else { dismiss() }
+            }
+            .accessibilityIdentifier("share.close")
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
