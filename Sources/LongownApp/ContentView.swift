@@ -16,19 +16,29 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var model = model
-        TabView { tabContent }
+        TabView {
+            tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
+        }
             .tint(theme.accent)
             .environment(\.theme, theme)
-            .sheet(isPresented: Binding(
-                get: { model.showingAdd || model.editingItem != nil },
-                set: { if !$0 { model.showingAdd = false; model.editingItem = nil } }
-            )) {
-                addSheet
+            // 每个 sheet 只挂在一个 presenter 上：同一 presenter 同时只能存在一个 sheet，
+            // 叠放会被 iOS 静默丢弃。编辑/分享挂在详情 sheet 内，付费挂在 Settings 与 Add sheet 内。
+            .sheet(isPresented: $model.showingAdd) {
+                addSheetContent(
+                    editing: nil,
+                    showingPaywall: $model.showingPaywall,
+                    limitMessage: $model.limitMessage
+                )
             }
-            // 分享 sheet 必须挂在详情 sheet 内容内：同一 presenter 同时只能存在一个 sheet，
-            // 挂 TabView 层会在详情已弹出时被静默丢弃。
             .sheet(item: $model.selectedItem) { item in
                 NavigationStack { detailSheet(item) }
+                    .sheet(item: $model.editingItem) { editing in
+                        addSheetContent(
+                            editing: editing,
+                            showingPaywall: $model.showingPaywall,
+                            limitMessage: $model.limitMessage
+                        )
+                    }
                     .sheet(item: $model.shareTemplate) { template in
                         NavigationStack {
                             ShareStudioView(
@@ -43,35 +53,26 @@ struct ContentView: View {
                         }
                         .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
                     }
+                    .alert(String(localized: "Sold Price"), isPresented: Binding(
+                        get: { sellItem != nil },
+                        set: { if !$0 { sellItem = nil } }
+                    )) {
+                        TextField("0.00", text: $model.soldPriceInput)
+                            #if os(iOS)
+                            .keyboardType(.decimalPad)
+                            #endif
+                        Button(String(localized: "Confirm")) {
+                            if let item = sellItem { Task { await model.markSold(item) } }
+                            sellItem = nil
+                        }
+                        Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
+                    }
             }
             .sheet(item: $model.exportFile) { ShareLink(item: $0.url) }
-            .sheet(isPresented: $model.showingPaywall) { paywall }
-            .alert(String(localized: "Unable to save"), isPresented: Binding(
-                get: { model.limitMessage != nil },
-                set: { if !$0 { model.limitMessage = nil } }
-            )) {
-                Button(String(localized: "OK"), role: .cancel) {}
-            } message: {
-                Text(model.limitMessage ?? "")
-            }
-            .alert(String(localized: "Sold Price"), isPresented: Binding(
-                get: { sellItem != nil },
-                set: { if !$0 { sellItem = nil } }
-            )) {
-                TextField("0.00", text: $model.soldPriceInput)
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    #endif
-                Button(String(localized: "Confirm")) {
-                    if let item = sellItem { Task { await model.markSold(item) } }
-                    sellItem = nil
-                }
-                Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
-            }
     }
 
     @ViewBuilder
-    private var tabContent: some View {
+    private func tabContent(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
         NavigationStack {
             ItemsView(
                 items: model.items,
@@ -112,8 +113,11 @@ struct ContentView: View {
                 onExportCSV: { model.exportCSV() },
                 onExportJSON: { model.exportJSON() },
                 onExportPDF: { model.exportPDF() },
-                onPro: { model.showingPaywall = true }
+                onPro: { showingPaywall.wrappedValue = true }
             )
+        }
+        .sheet(isPresented: showingPaywall) {
+            paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
         }
         .tabItem {
             Label(String(localized: "Settings"), systemImage: "gearshape")
@@ -122,21 +126,32 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private var addSheet: some View {
-        if let editing = model.editingItem {
-            AddItemSheet(
-                editing: editing,
-                canSave: true,
-                onSave: { saveDraft($0, editing: editing) },
-                onLimitReached: reachedLimit
-            )
-        } else {
-            AddItemSheet(
-                defaultCurrency: model.currencyCode,
-                canSave: model.canAdd,
-                onSave: { saveDraft($0, editing: nil) },
-                onLimitReached: reachedLimit
-            )
+    private func addSheetContent(
+        editing: OwnedItem?,
+        showingPaywall: Binding<Bool>,
+        limitMessage: Binding<String?>
+    ) -> some View {
+        Group {
+            if let editing {
+                AddItemSheet(
+                    editing: editing,
+                    canSave: true,
+                    onSave: { saveDraft($0, editing: editing) },
+                    onLimitReached: reachedLimit,
+                    onClose: { model.editingItem = nil }
+                )
+            } else {
+                AddItemSheet(
+                    defaultCurrency: model.currencyCode,
+                    canSave: model.canAdd,
+                    onSave: { saveDraft($0, editing: nil) },
+                    onLimitReached: reachedLimit,
+                    onClose: { model.showingAdd = false }
+                )
+            }
+        }
+        .sheet(isPresented: showingPaywall) {
+            paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
         }
     }
 
@@ -183,7 +198,7 @@ struct ContentView: View {
         )
     }
 
-    private var paywall: some View {
+    private func paywall(onClose: @escaping () -> Void) -> some View {
         PaywallView(
             product: store.product,
             isUnlocked: store.isUnlocked,
@@ -199,7 +214,24 @@ struct ContentView: View {
                     catch { model.limitMessage = error.localizedDescription }
                 }
             },
-            onError: { model.limitMessage = $0 }
+            onError: { model.limitMessage = $0 },
+            onClose: onClose
         )
+    }
+
+    @ViewBuilder
+    private func paywallSheet(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
+        paywall(onClose: { showingPaywall.wrappedValue = false })
+            .alert(
+                String(localized: "Notice"),
+                isPresented: Binding(
+                    get: { limitMessage.wrappedValue != nil },
+                    set: { if !$0 { limitMessage.wrappedValue = nil } }
+                )
+            ) {
+                Button(String(localized: "OK"), role: .cancel) { limitMessage.wrappedValue = nil }
+            } message: {
+                Text(limitMessage.wrappedValue ?? "")
+            }
     }
 }

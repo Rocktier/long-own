@@ -10,18 +10,22 @@ public struct PaywallView: View {
     private let isUnlocked: Bool
     private let onPurchase: () -> Void
     private let onRestore: () -> Void
+    /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 可能不生效，由宿主清绑定。
+    private let onClose: (() -> Void)?
 
     public init(
         product: Product?,
         isUnlocked: Bool,
         onPurchase: @escaping () -> Void,
         onRestore: @escaping () -> Void,
-        onError: @escaping (String) -> Void
+        onError: @escaping (String) -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         self.product = product
         self.isUnlocked = isUnlocked
         self.onPurchase = onPurchase
         self.onRestore = onRestore
+        self.onClose = onClose
     }
 
     public var body: some View {
@@ -35,7 +39,9 @@ public struct PaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                Button(String(localized: "Close")) { dismiss() }
+                Button(String(localized: "Close")) {
+                    if let onClose { onClose() } else { dismiss() }
+                }
             }
         }
     }

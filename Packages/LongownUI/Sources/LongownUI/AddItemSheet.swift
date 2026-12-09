@@ -60,17 +60,21 @@ public struct AddItemSheet: View {
     private let canSave: Bool
     private let onSave: (OwnedItemDraft) -> Void
     private let onLimitReached: () -> Void
+    /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 可能不生效，由宿主清绑定。
+    private let onClose: (() -> Void)?
 
     public init(
         defaultCurrency: String = "USD",
         canSave: Bool,
         onSave: @escaping (OwnedItemDraft) -> Void,
-        onLimitReached: @escaping () -> Void
+        onLimitReached: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         _currencyCode = State(initialValue: defaultCurrency)
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
+        self.onClose = onClose
     }
 
     /// Prefills every field from an existing item for the edit path.
@@ -78,7 +82,8 @@ public struct AddItemSheet: View {
         editing item: OwnedItem,
         canSave: Bool,
         onSave: @escaping (OwnedItemDraft) -> Void,
-        onLimitReached: @escaping () -> Void
+        onLimitReached: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
     ) {
         _name = State(initialValue: item.name)
         _priceText = State(initialValue: String(item.price))
@@ -91,6 +96,7 @@ public struct AddItemSheet: View {
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
+        self.onClose = onClose
     }
 
     private var price: Double {
@@ -121,7 +127,9 @@ public struct AddItemSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    Button(String(localized: "Cancel")) {
+                        if let onClose { onClose() } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Save")) { save() }

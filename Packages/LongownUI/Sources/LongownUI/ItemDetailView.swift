@@ -179,6 +179,7 @@ public struct ItemDetailView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button(String(localized: "Edit")) { onEdit() }
+                    .accessibilityIdentifier("detail.edit")
             }
         }
     }
