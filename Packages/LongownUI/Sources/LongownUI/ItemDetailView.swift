@@ -170,8 +170,8 @@ public struct ItemDetailView: View {
         )
         .navigationTitle(item.name)
         .toolbar {
-            if let onClose {
-                ToolbarItem(placement: .cancellationAction) {
+            ToolbarItem(placement: .cancellationAction) {
+                if let onClose {
                     Button(String(localized: "Close")) { onClose() }
                         .accessibilityIdentifier("detail.close")
                 }
