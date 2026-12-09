@@ -55,13 +55,18 @@
 
 ---
 
-### Dispatch 4 · Phase 5 签名体检、打包上传与提审（Dispatch 3.5 完成后执行）
+### Dispatch 4 · Phase 5 合入主干、签名体检、打包上传与提审
 
-> A（推送与首轮 CI）与 B（Portal/ASC 建档）均已完成。剩余为云端发包与 ASC 元数据，按 **1 → 4** 推进：
+> **极简人工原则（最高红线）**：能不让用户操作就不让用户操作！网页建档、GitHub Secrets 配置、PPP 定价、元数据填写、上传截图与提审**一律由 Agent 通过 `ego-browser` 或 `gh`/API 脚本全权执行**；**用户仅负责账号登录与二次验证（2FA）**（遇登录态过期即 `await task.handOff()` 请用户登录后恢复接管）。
 
-1. **前置：配置 GitHub Actions Secrets（用户负责）**
-   - 在 `https://github.com/Rocktier/long-own/settings/secrets/actions` 配置且**仅需** 4 项：`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`（已核实 workflow 无 P12 引用）。
-   - 当前 `gh secret list` 为空；未配置前 `archive-check.yml` / `release.yml` / `asc-status.yml` 不可运行。
+> 注：`Dispatch 3.5` 已在 `dispatch-3.5` 分支达成 `48252401518` 5/5 全绿。按 **0 → 4** 推进：
+
+0. **合入 `dispatch-3.5` 至 `master`**
+   - 肉眼抽查 `48252401518` 的 `appstore-screenshots` artifact 无裁切后，将 `dispatch-3.5` 合入 `master`。
+
+1. **前置：全自动配置 GitHub Actions Secrets（Agent 通过 `ego-browser` / `gh` 执行，用户仅登录）**
+   - 目标仓库 `Rocktier/long-own` 仅需 4 项：`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`（Team ID 已知为 `7384875SK5`，Key ID / Issuer ID 同 Deeplog）。
+   - Agent 自行检索本机或通过 `ego-browser` 登录 GitHub (`https://github.com/Rocktier/long-own/settings/secrets/actions`) 与 ASC API Keys 页面处理/写入 Secrets（仅在需要登录或 2FA 时 `handOff` 给用户）。
 
 2. **签名与包体检**
    - `gh workflow run archive-check.yml --repo Rocktier/long-own`，确认主 App 与 `.appex` 的 provisioning profile 均包含 `group.com.rocktier.longown` 与 `iCloud.com.rocktier.longown`。
@@ -70,11 +75,10 @@
    - `gh workflow run release.yml --repo Rocktier/long-own -f build_number=1`，核实 `ARCHIVE SUCCEEDED`、`EXPORT SUCCEEDED`、`prune_api_dev_certs.py` 正常。
    - `gh workflow run asc-status.yml --repo Rocktier/long-own`，确认 `build 1 | VALID | expired=False`。
 
-4. **ASC 元数据与提审**
-   - 手动触发 `gh workflow run ci.yml --repo Rocktier/long-own`（`workflow_dispatch`）跑 `screenshots`（10 语与 `ar` RTL 走查）与 `storekit-live`；逐张验收截图。
-   - 用 `scripts/compose-store-screenshots.swift` 生成 10 张 6.9"（1320×2868）宣传图（该脚本尚未移植到 Longown，需按 Deeplog 版本改写文案）。
-   - ASC 填 10 语商店文案（Cost Per Day / 隐私无账号 / 一次性买断 / 分享海报）、隐私政策 URL、App 隐私问卷（无第三方追踪，数据仅本地 + iCloud）；挂 `build 1`，选 `AFTER_APPROVAL` 提交。
-   - `asc-status.yml` 二次核验 `1.0 | WAITING_FOR_REVIEW`，更新 `task_plan.md`、`progress.md` 与本文件 `Execution Receipt`。
+4. **ASC 元数据、PPP 定价与提审（`ego-browser` 全权操作）**
+   - 使用已落地的 `scripts/compose-store-screenshots.swift` 与 `48252401518` 真迹截图生成 10 张 6.9"（1320×2868）宣传图。
+   - 通过 `ego-browser` 在 ASC 完成：配置 `com.rocktier.longown.pro` 东南亚 PPP 阶梯定价、填入 10 语商店文案（见 `docs/asc/`）、填写隐私政策 URL 与隐私问卷（无第三方追踪，仅本地 + iCloud）、上传 10 张 6.9" 宣传图、挂入 `build 1`（`AFTER_APPROVAL`）并提交审核。
+   - 跑 `asc-status.yml` 二次核验 `1.0 | WAITING_FOR_REVIEW`，更新 `task_plan.md`、`progress.md` 与本文件 `Execution Receipt`。
 
 ---
 
