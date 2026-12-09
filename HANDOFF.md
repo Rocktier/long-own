@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-09（`dispatch-3.5`：调度 3.5 代码收口 + CI 5/5 全绿，run `48228143131`，截图 10 屏齐全；Deeplog `1.6-motion-polish` 全绿）
+> **更新于**：2026-12-09 19:38（已肉眼验收 `48252401518` 截图并**发现/顺手修复 `ContentView.swift` 暗色文字不可见 Bug**；新增第一性原理 App Icon 设计与 OpenPencil 生成任务）
 
 ---
 
@@ -61,8 +61,12 @@
 
 > 注：`Dispatch 3.5` 已在 `dispatch-3.5` 分支达成 `48252401518` 5/5 全绿。按 **0 → 4** 推进：
 
-0. **合入 `dispatch-3.5` 至 `master`**
-   - 肉眼抽查 `48252401518` 的 `appstore-screenshots` artifact 无裁切后，将 `dispatch-3.5` 合入 `master`。
+0. **重跑 `screenshots` 复核暗色文字修复 + 设计生成第一性原理 App Icon（OpenPencil）+ 合入 `master`**
+   - **视觉修复复验**：已发现 `48252401518` 截图中深色主题下 `.primary` 文字呈黑色（`ContentView.swift` 缺少 `.environment(\.colorScheme, ...)` 与 `.preferredColorScheme(...)`），已顺手修复；请触发一次 `screenshots` 验证所有深色页面文字均恢复亮白清晰后，再将 `dispatch-3.5` 合入 `master`。
+   - **第一性原理 App Icon（1024×1024，用本机 `openpencil` 绘制）**：
+     - **核心符号**：`Cost ÷ Time` 的抽象几何化——一条从左上高点 `(270, 250)` 顺滑俯冲、渐近贴平至右下地平线 `(760, 740)` 的反比例衰减曲线（粗 52px 圆角端头），下方配一条极淡 14% 透明冰蓝水平基准线。一图双关：既是 **`Longown` 首字母 `L` 的优雅几何变体**，也是 **时间将成本摊薄成轻盈** 的本质曲线。
+     - **家族视觉令牌**：直角 1024×1024（无圆角透明边，由 iOS 自动切圆角），背景为 `Blue Hour` 深海夜蓝渐变 `#0E1116`（左上）→ `#161E29`（右下）；主曲线采用冰蓝 `#9ED4F2` → 浅冰白 `#D8EFFC` 渐变，曲线右侧末端嵌一颗 22px 亮白高光圆点（带柔和径向微光），象征「今日不断下降的新低点」。
+     - **落盘接入**：用本机 `openpencil` 生成预览至 `/Users/danglei/Downloads/longown-icon-preview.png` 并肉眼确认后，写入 `Sources/LongownApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` + `Contents.json`，并在 `project.yml` 补全 `Assets.xcassets` 与 `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` 后通过 `ci.yml` 编译验证。
 
 1. **前置：全自动配置 GitHub Actions Secrets（Agent 通过 `ego-browser` / `gh` 执行，用户仅登录）**
    - 目标仓库 `Rocktier/long-own` 仅需 4 项：`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`（Team ID 已知为 `7384875SK5`，Key ID / Issuer ID 同 Deeplog）。
