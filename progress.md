@@ -65,3 +65,12 @@
 5. 首页：每卡 18pt 里程碑细环（`< $1/day` 点亮 `#9ED4F2` 微光）；Active/Archived 切换 0.03s 错落 + 8pt 位移进场；空状态 `Load Sample Gear` 一键破冰（MacBook Pro / 降噪耳机）。
 6. 验证：`CoreTests 51/51`、`LongownUI swift build`、`xcodegen generate`、`sync_localizations.py --check`（10 语 112 条）全绿；iOS 全量编译/截图以 CI 为真值待跑。滚动吸顶压缩与 zoom 转场两项按「可选增强 + 风险」暂缓。
 7. CI 修复收尾：Longown `screenshots` 连修四层——①分享/详情双 sheet 同 presenter 丢弃（`ContentView` 嵌套）；②嵌套后 `dismiss()` 失效（`ShareStudioView.onClose` 显式清绑定）；③关分享回详情而非列表（新增 `detail.close` + 测试同步关详情）；④`.toolbar` 混排 `ToolbarItem` 与裸 `Button` 触发编译器诊断崩溃（Edit 也包 `ToolbarItem`）。最终 run `48228143131` **5/5 全绿**（`test-and-build` / `widget-compile` / `storekit-test` / `storekit-live` / `screenshots`），截图 10 屏 + 2 张大字版齐全（含 `07-archived` / `10-paywall`）。Deeplog `1.6-motion-polish` run `48124176476` 全绿。
+
+## Session: 2026-12-09（sheet 单一 presenter 收口 · CI 5/5 绿）
+
+1. 修隐患：详情页「Edit」与 Add sheet 内 paywall 仍是同 presenter 叠 sheet。iOS 同一 presenter 只能挂一个 sheet，第二个被静默丢弃。
+2. 结构收口：编辑 sheet 挂进详情 sheet；paywall + limit alert 挂进 Settings tab 与 Add sheet；TabView 层只留 add / selectedItem / exportFile。
+3. 嵌套关闭：`AddItemSheet`、`PaywallView` 增加 `onClose` 显式回调（`dismiss()` 在嵌套 sheet toolbar 里不可靠，与 ShareStudioView 同因）。`ItemDetailView` Edit 加 `detail.edit`。
+4. 新 UI 测试 `SheetFlowUITests`：①详情→Edit→`add.name` 出现→Cancel 回详情；②Settings→Pro→paywall 出现。免费 10 件上限路径未自动化（造数成本高，`PlanLimits` 单测已覆盖）。
+5. 新增 `Notice` 词条（10 语），`sync_localizations.py --check` 通过（113 条）。
+6. CI 插曲：`PaywallTapUITests` 靠 `-uiTestPaywall` 在 TabView 层直弹 paywall，与新结构冲突（run `48248781941` 红）。删除启动参数，改走 Settings→Pro 真实入口；run `48252401518` **5/5 全绿**，head `5f4d734`。

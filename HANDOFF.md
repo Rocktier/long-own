@@ -80,6 +80,19 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
+### 2026-12-09 · sheet 单一 presenter 收口（CI 5/5 全绿）
+
+- Last Task: 修既有隐患——详情页内「Edit」与 Add sheet 内付费墙仍是同 presenter 叠 sheet，会被 iOS 静默丢弃。改为每个 sheet 恰好一个 presenter：编辑 sheet 嵌套进详情 sheet；paywall + limit alert 嵌套进 Settings tab 与 Add sheet。
+- Head Commit: `5f4d734`（`dispatch-3.5`）；CI run `48252401518` **5/5 全绿**（test-and-build / widget-compile / storekit-test / storekit-live / screenshots）
+- Changes:
+  - `ContentView`: `tabContent(showingPaywall:limitMessage:)`、`addSheetContent(editing:showingPaywall:limitMessage:)`、`paywallSheet(showingPaywall:limitMessage:)`；TabView 层删除 paywall / limit alert。
+  - `AddItemSheet` / `PaywallView`: 新增 `onClose` 回调（嵌套 sheet 里 `dismiss()` 不可靠），Cancel / Close 优先走回调。
+  - `ItemDetailView`: Edit 按钮加 `detail.edit`。
+  - 新增 `SheetFlowUITests`：编辑 sheet 从详情打开→Cancel 返回详情；Settings→Pro→paywall 出现。
+  - 新增 `Notice` 词条（10 语），`sync_localizations.py --check` 通过（113 条）。
+- CI 修复插曲：`PaywallTapUITests` 依赖 `-uiTestPaywall` 在 TabView 层直弹 paywall（与单 presenter 冲突，run `48248781941` 红）。删除该启动参数，测试改走 Settings→Pro 真实路径。
+- Pending: 免费 10 件上限→paywall 的 UI 路径未加自动化（造 10 件成本高，逻辑已由 `PlanLimits` 单测覆盖）。
+
 ### 2026-12-09 · CI 全绿（screenshots 修复完成）
 
 - Last Task: 修 `screenshots` 唯一报错 `Share studio missing` 并连续修掉暴露出的三层后续问题
