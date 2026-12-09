@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-09 19:38（已肉眼验收 `48252401518` 截图并**发现/顺手修复 `ContentView.swift` 暗色文字不可见 Bug**；新增第一性原理 App Icon 设计与 OpenPencil 生成任务）
+> **更新于**：2026-12-09（`dispatch-3.5` 已合入 master；暗色文字修复经 `48298378401` 5/5 复验；第一性原理 App Icon 已入库；4 个 ASC secrets 已配置；`archive-check` `48301663407` 签名链路通过；build 1 上传中）
 
 ---
 
@@ -13,11 +13,11 @@
 | 需求基线 | `Longown/PROJECT_BRIEF.md`、`Longown/task_plan.md`、`Longown/findings.md` |
 | 视觉风格 | 借鉴同级目录 `Deeplog/Packages/DeeplogUI/Sources/DeeplogUI/DesignTokens.swift`（默认 `Blue Hour` `#0E1116` + `#9ED4F2`，浅色 `Sage` `#F5F2EB` + `#8CAD8C`）；8 套完整主题已落入 `Packages/LongownUI/Sources/LongownUI/Theme.swift` |
 | 原型图（v2） | `/Users/danglei/Downloads/longown-prototype-v2/`（`01-items-home.png`、`02-add-sheet.png`、`03-item-detail.png`、`04-widgets.png` + `.fig`），已核验存在 |
-| 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`；`origin` = `https://github.com/Rocktier/long-own.git`（**public**，已推送）。仓库不含任何凭证；`ASC_*` secrets 由用户在网页侧配置 |
+| 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`；`origin` = `https://github.com/Rocktier/long-own.git`（**public**，已推送）。仓库不含任何凭证；4 个 `ASC_*` secrets 已写入 GitHub Actions（2026-12-09） |
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
 | Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、基准价 $6.99，已回填 `Configuration.storekit` |
-| 云端 CI 状态 | `ci.yml` run `48001416759` 3/3 ✅；手动 5-job run `48004785558`：**`test-and-build` ✓ / `widget-compile` ✓ / `storekit-test` ✓ / `storekit-live` ✓**，`screenshots` ❌（`LongownScreenshotUITests.swift:102` 报 `Share studio missing`） |
+| 云端 CI 状态 | `dispatch-3.5` 5-job `48298378401` **5/5 全绿**（暗色文字修复 + Icon 编译 + 10 屏截图）；`archive-check` `48301663407` 通过（appex profile 含 `iCloud.com.rocktier.longown`）；master 已合入 `dispatch-3.5` |
 
 ---
 
@@ -57,6 +57,8 @@
 
 ### Dispatch 4 · Phase 5 合入主干、签名体检、打包上传与提审
 
+> **状态（2026-12-09）**：步骤 0 完成（暗色复验 + Icon + 合入 master）；步骤 1 完成（4 个 secrets）；步骤 2 完成（archive-check 通过）；步骤 3 进行中（build 1 上传）；步骤 4 待 ASC prepare/screenshots/submit。
+
 > **极简人工原则（最高红线）**：能不让用户操作就不让用户操作！网页建档、GitHub Secrets 配置、PPP 定价、元数据填写、上传截图与提审**一律由 Agent 通过 `ego-browser` 或 `gh`/API 脚本全权执行**；**用户仅负责账号登录与二次验证（2FA）**（遇登录态过期即 `await task.handOff()` 请用户登录后恢复接管）。
 
 > 注：`Dispatch 3.5` 已在 `dispatch-3.5` 分支达成 `48252401518` 5/5 全绿。按 **0 → 4** 推进：
@@ -87,6 +89,16 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-09 · 暗色修复复验 + App Icon + Secrets + 合并 + 签名体检
+
+- Last Task: 修 `preferredColorScheme` 编译错误（移除不存在的 `followSystem`）→ 5-job 复验；生成第一性原理 App Icon 并入库；配置 4 个 ASC secrets；`dispatch-3.5` 合入 master；跑通 archive-check
+- Verified CI: `48298378401` **5/5 全绿**（test-and-build / widget-compile / storekit-test / storekit-live / screenshots，截图 10 屏 + 2 张大字版）；肉眼确认暗色页文字已恢复亮白
+- Verified Signing: `archive-check` `48301663407` ✅；扩展 profile 含 `iCloud.com.rocktier.longown`
+- Commits: `8ddc361`（colorScheme 修复）→ `25d33c2`（Icon + Assets）→ `ee4ba52`（ASC 脚本/工作流 + 10 语文案）→ `c5ce79d`（分类）→ `73891a1`（workflow 索引刷新）→ `260abec`（ASO 图入库）
+- Secrets: `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY` / `ASC_TEAM_ID` 已写入 `Rocktier/long-own`（Issuer `9748d1bb-1150-4a41-8580-aeaebb79c4c4`）
+- ASO: `docs/asc/screenshots/aso-v1/annotated-01..10.png` 全 1320×2868，暖纸白带注释
+- Notes: 5 条 workflow 全部注册（CI / Archive Check / Release / ASC Status / ASC Release）
 
 ### 2026-12-09 · sheet 单一 presenter 收口（CI 5/5 全绿）
 

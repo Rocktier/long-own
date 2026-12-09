@@ -74,3 +74,14 @@
 4. 新 UI 测试 `SheetFlowUITests`：①详情→Edit→`add.name` 出现→Cancel 回详情；②Settings→Pro→paywall 出现。免费 10 件上限路径未自动化（造数成本高，`PlanLimits` 单测已覆盖）。
 5. 新增 `Notice` 词条（10 语），`sync_localizations.py --check` 通过（113 条）。
 6. CI 插曲：`PaywallTapUITests` 靠 `-uiTestPaywall` 在 TabView 层直弹 paywall，与新结构冲突（run `48248781941` 红）。删除启动参数，改走 Settings→Pro 真实入口；run `48252401518` **5/5 全绿**，head `5f4d734`。
+
+## Session: 2026-12-09（暗色复验 · Icon · Secrets · 合并 · 签名体检）
+
+1. **暗色文字修复复验**：`a7c024f` 引入的 `preferredColorScheme(themeController.followSystem ? …)` 引用了不存在的成员，5-job 全红；改为显式锁定 `theme.appearance`（`8ddc361`）。重跑 `48298378401` → **5/5 全绿**，截图 10 屏 + 2 张大字版；肉眼确认深色页文字亮白。
+2. **第一性原理 App Icon**：按 HANDOFF 规格用 CoreGraphics 生成 1024×1024（`scripts/make_icon.swift`）：深海夜蓝渐变底、冰蓝→冰白衰减曲线（L 变体）、14% 基准线、末端白点微光。入库 `Assets.xcassets/AppIcon.appiconset`，`xcodegen` 识别，CI 编译通过（`25d33c2`）。
+3. **ASC secrets**：从 ASC API Keys 页读取 Issuer `9748d1bb-1150-4a41-8580-aeaebb79c4c4`（用户完成登录/2FA 后 handOff 取回）；`gh secret set` 写入 4 项（KEY_ID `72YZB3ALG2` / ISSUER_ID / PRIVATE_KEY / TEAM_ID `7384875SK5`）。
+4. **合并主干**：`dispatch-3.5` 快进合入 `master`（`c5ce79d`）；push 后 GitHub 仅索引了 CI，新增/未注册的 4 条 workflow 用一次轻触提交（`73891a1`）强制注册，5 条全部 active。
+5. **签名体检**：`archive-check` `48301663407` ✅，扩展 profile 含 `iCloud.com.rocktier.longown`。
+6. **ASC 工具链**：移植 `scripts/asc_release.py` + `.github/workflows/asc-release.yml`（默认 1.0 / build 1，11 个 ASC locale），并补 `docs/asc/appstore-copy-i18n.md`（Name/Subtitle/Promo/Keywords/Description/What's New，10 语全齐，selfcheck 无缺失）；prepare 增加主分类 `PRODUCTIVITY`、隐私政策 URL、copyright。
+7. **ASO 宣传图**：从 green run 下载真迹截图，合成 `docs/asc/screenshots/aso-v1/annotated-01..10.png`（1320×2868，暖纸白 + 短钩子 + 注释），已入库（`260abec`）。
+8. **进行中**：`release.yml` build 1（`48302552120`）。
