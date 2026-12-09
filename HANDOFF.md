@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-08 23:54（代码层就绪，Portal/ASC 已建档；run `48004785558` 4/5 ✅，`screenshots` 唯一报错 `Share studio missing`；待完成 `Dispatch 3.5` 亮点升级 + 修复截图测试）
+> **更新于**：2026-12-09（`dispatch-3.5`：Dispatch 3.5 代码收口完成；`screenshots` 根因定位为同 presenter 双 sheet 丢弃，已修，CI run `48218170396` 验证中；Deeplog `1.6-motion-polish` 已全绿）
 
 ---
 
@@ -79,6 +79,14 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-09 · CI 修复（screenshots 红转验证）
+
+- Last Task: 修 `screenshots` 唯一报错 `Share studio missing` 的真实根因
+- Root Cause: 详情 sheet 已弹出时，分享 `.sheet` 也挂在 `TabView` 同一 presenter 上 → iOS 静默丢弃第二个 sheet。旧诊断（`share.save` 折叠线以下 / 不可点）已被 xcresult 层级快照推翻：`detail.share` 可点、tap 已合成、无崩溃、详情仍在顶层
+- Fix: `ContentView` 分享 sheet 嵌入详情 sheet 内容，`shareFile` 导出 sheet 再嵌一层；`LongownScreenshotUITests` 循环 swipe 至 hittable + 失败截图/层级 + 重试一次 tap
+- Head Commit: `e9dd6d1`（`dispatch-3.5`）；CI run `48218170396` 待验收
+- Pending: 同层隐患——详情页内 `onEdit` 触发的编辑 sheet、增表内触发 paywall 仍是同一 presenter 叠 sheet，未被截图走查覆盖
 
 ### 2026-12-09 · Dispatch 3.5 代码收口（待 CI 真值）
 
