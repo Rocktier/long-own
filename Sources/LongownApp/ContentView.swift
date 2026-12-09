@@ -25,23 +25,25 @@ struct ContentView: View {
             )) {
                 addSheet
             }
+            // 分享 sheet 必须挂在详情 sheet 内容内：同一 presenter 同时只能存在一个 sheet，
+            // 挂 TabView 层会在详情已弹出时被静默丢弃。
             .sheet(item: $model.selectedItem) { item in
                 NavigationStack { detailSheet(item) }
-            }
-            .sheet(item: $model.shareTemplate) { template in
-                NavigationStack {
-                    ShareStudioView(
-                        items: model.items,
-                        summary: model.summary,
-                        currencyCode: model.currencyCode,
-                        photos: model.photos,
-                        initialTemplate: template,
-                        onExport: { model.saveShareImage($0) }
-                    )
-                }
+                    .sheet(item: $model.shareTemplate) { template in
+                        NavigationStack {
+                            ShareStudioView(
+                                items: model.items,
+                                summary: model.summary,
+                                currencyCode: model.currencyCode,
+                                photos: model.photos,
+                                initialTemplate: template,
+                                onExport: { model.saveShareImage($0) }
+                            )
+                        }
+                        .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
+                    }
             }
             .sheet(item: $model.exportFile) { ShareLink(item: $0.url) }
-            .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
             .sheet(isPresented: $model.showingPaywall) { paywall }
             .alert(String(localized: "Unable to save"), isPresented: Binding(
                 get: { model.limitMessage != nil },
