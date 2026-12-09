@@ -510,6 +510,14 @@ def cmd_prepare(api: ASC) -> int:
             problems.append("找不到 appInfo")
         else:
             print(f"\nappInfo {info['id']} state={info['attributes'].get('appStoreState')}")
+            try:
+                api.request("PATCH", f"/appInfos/{info['id']}", {
+                    "data": {"type": "appInfos", "id": info["id"],
+                             "relationships": {"primaryCategory": {
+                                 "data": {"type": "appCategories", "id": "PRODUCTIVITY"}}}}})
+                print("  primaryCategory = PRODUCTIVITY")
+            except SystemExit as error:
+                problems.append(f"primaryCategory: {error}")
             rows = api.get(f"/appInfos/{info['id']}/appInfoLocalizations?limit=50").get("data", [])
             present = {r["attributes"]["locale"]: r for r in rows}
             for locale in TARGET_LOCALES:
