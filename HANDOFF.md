@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-09（**1.0 与 Longown Pro 均已提交审核 `WAITING_FOR_REVIEW`**；build 1 `VALID`；App Icon、10 张带注释宣传图、4 个 ASC secrets、App 隐私「不收集数据」全部就绪）
+> **更新于**：2026-12-09 22:02（`1.0 (build 1)` + IAP 确认 `WAITING_FOR_REVIEW`；已确立「最严苛评审 + 海外盈利最大化」原则，并完成 **1.1 (`Dispatch 5`)** 商业化与增长规划）
 
 ---
 
@@ -23,68 +23,31 @@
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
 
-### Dispatch 3.5 · 产品亮点与分享体验打磨（先于发包前执行，消除「普通计算器感」）
+### Dispatch 5 · 1.1 商业化重塑、留存召回与盈利深化（⚠️ 等 1.0 过审 `READY_FOR_SALE` 后再开 `feature/v1.1-monetization` 分支）
 
-> **当前诊断**：工程与 CI 骨架完整，但功能表现偏「冷冰冰的表格计算器」，缺情绪记忆点与强分享冲击力；且 `Packages/LongownUI/Sources/LongownUI/ShareStudioView.swift` 第 77–80 行存在 `3:4` 与 `9:16` 标签绑定反转 Bug（`tall=true` 时画框为 `270×480` 即 `9:16`，tag 却标为 `3:4`）。趁尚未配置 Secrets 打包前完成以下 **0 → 6** 项工作：
+> **最高工作准则（严苛评审 & 盈利唯一）**：你就是 App Store 最严苛的评审与海外商业化操盘手。绝不迎合、不报喜不报忧；唯一目标是找真问题，让产品在非中国大陆海外市场赚到更多钱。
 
-0. **修复 `screenshots` 唯一报错（run `48004785558`）**
-   - 排查并修复 `Sources/LongownUITests/LongownScreenshotUITests.swift:102` 报错 `Share studio missing`（确认 `ItemDetailView` / 分享入口按钮与 `ShareStudioView` 元素定位及转场/滚动可达性）。
-
-1. **修 Bug + 正向情绪核心指标（Items 首页）**
-   - 修复 `ShareStudioView` 的 `3:4` / `9:16` 宽高比 tag 反转问题。
-   - 将首页汇总卡 `Daily Burn` 改为正向表达 `Daily Cost`（或 `Daily Value`），并计算显示 **今日自然摊薄降幅（Today's Drop）**：对比昨日与今日全盘总日均差值（例如 `-$0.04 vs yesterday`），让用户每天打开都能看到「什么都不做，资产成本仍在自动变便宜」。
-2. **标志性视觉组件：成本衰减曲线（ItemDetailView）**
-   - 在物品详情页加入 `CostDecayChart`（用 SwiftUI `Path` / `Swift Charts` 绘制从 `Day 1` 原价峰值一路俯冲贴地的衰减曲线，虚线标出已跨过或即将到达的整数目标如 `$1.00/day`），并附 **总降幅百分比**（如 `99.8% down from Day 1`），打造脱离平庸列表的核心视觉记忆点。
-3. **分享工作室（ShareStudioView）晒单质感升级**
-   - `Milestone Journey` 模板新增 **衰减对比指标**（`Day 1` → `Today` + 降幅 %）与 **生活等价锚点**（如 `< $1/day` 提示），强化小红书/IG/X 晒单传播张力。
-   - `Single Item` 有实拍图时采用「全幅实拍背景 + 底部深色渐变压暗 + 大字数字对比」杂志级排布，同步验证 `Hide purchase price` 开启后数字与版式完美衔接。
-4. **首启破冰体验（空状态可一键加载示例）**
-   - `ItemsView` 空状态除 `+ Add First Item` 外，新增次要按钮 `Load Sample Gear`（一键写入 2 件经典示例物品，如 MacBook Pro & 降噪耳机），让首次下载用户 3 秒内看懂曲线、日均降幅与分享海报，之后可一键删除。
-5. **高辨识度 UI 质感升级（纯 SwiftUI 原生实现，受 `AmbientMotion.isUITesting` 守卫）**
-   - **实拍氛围顶图 Hero（`ItemDetailView`）**：有实拍图时顶部改为模糊微光氛围底 + 圆角主图悬浮 + 超大号日均叠层排版；无图时用主题低饱和微渐变 + SF Symbol 轮廓。
-   - **机械翻页跳字 + 触感反馈**：金额与天数使用 `.contentTransition(.numericText(countsDown: true))` 配合 `.sensoryFeedback(.impact(weight: .light), trigger: ...)`（点击 `+1 Use` 或切换时生效）。
-   - **首页卡片「养成刻度环」**：每张物品卡片右侧日均价旁增加 18pt 极简细环，反映向下一里程碑推进进度；跌破 `$1.00/day` 满环点亮 `#9ED4F2` 微光。
-   - **物理「锯齿小票 / 资产吊牌」海报（`ShareStudioView`）**：用自定义 SwiftUI `Shape` 绘制锯齿边缘 + 顶部吊牌打孔 + 等宽条码装饰条，将 `Milestone Journey` 做成真实可晒的物理长期持有小票。
-   - **封面卡片缩放转场（可选增强）**：在 `ItemsView` → `ItemDetailView` 间加入 `@Namespace` + `matchedGeometryEffect`（或 iOS 18 `.navigationTransition(.zoom)` 可用性分支），确保不破坏多语言 XCUITest 元素定位。
-6. **极致动效与编辑级审美微雕（Apple Design Award 级打磨，全受 `AmbientMotion.isUITesting` 与 `reduceMotion` 守卫）**
-   - **3D 微倾与高光掠过（`ShareStudioView` / Hero 卡）**：手指按住分享海报拖动时产生 ±6° `rotation3DEffect` 倾角，表面划过 8% 透明斜向金属/相纸高光，松手 spring（`response: 0.45, dampingFraction: 0.72`）弹性回正。
-   - **衰减曲线顺滑描边（`CostDecayChart`）**：进入详情页时曲线用 `Path.trim(from: 0, to: 1)` 在 `0.65s`（`easeOut`）内从 Day 1 高点俯冲滑落至今日低点，末端圆点仅做单次微脉冲（禁用 `repeatForever`）。
-   - **金融级多字号金额排版 + 同心圆角**：金额改为三级排版（币符缩至 55% 顶对齐 + 整数大号 Semibold + 小数缩至 70% 且 75% 透明度）；卡片嵌套严格遵守同心圆角（`innerRadius = outerRadius - padding`）。
-   - **「退役 / 卖出」静谧印章结案仪式**：标记 `Retired` / `Sold` 时以极简线框印章轻落（如 `RETIRED · DAY 620`）+ `.sensoryFeedback(.success)` + 画面微暗定格，顺势浮出分享卡预览，禁用浮夸彩带。
-   - **滚动吸顶压缩与错落入场**：首页上滑时顶部 `Daily Cost` 平滑缩进导航栏；切换 `Active / Archived` 时卡片以 `0.03s` 错落延迟 + `8pt` 微位移柔和进场。
+**1.0 审视找出的核心盈利与留存漏洞（必须在 1.1 解决）**：
+1. **收紧免费限额 & 重建 Pro 付费墙（最致命转化漏洞）**
+   - **现状问题**：`PlanLimits.free` 给到 **10 件 Active 物品** + 全模板分享 + 全部主题，普通用户凑齐 10 件大件后几乎无购买动力。
+   - **1.1 改造**：将免费版 Active 上限从 10 件收紧至 **3 件**（**必须兼容 1.0 老用户**：已超出 3 件的允许查看/编辑/归档，但新增第 4 件必弹付费墙），并引入 **按需开启 3 天免费试用**（复用 Deeplog 已验证转化逻辑）。同时将 `Milestone Journey` 锯齿小票模板、`Collection Snapshot` 模板、6 套进阶主题与 PDF/CSV 导出划入 Pro 门禁（保留基础单品海报免费以维持拉新裂变）。
+2. **补齐克制本地通知召回（解决「填完就忘」留存漏洞）**
+   - 在物品即将跌破 `$1.00/day`、`Owned 365 days` 整数周年或保修到期前 30 天时，排程纯本地 `UNUserNotificationCenter` 通知（不搞每日骚扰），点击直达物品详情或海报分享页，直接拉高 D7/D30 留存与晒单率。
+3. **东南亚 PPP 阶梯定价（ASC API）**
+   - 在 `com.rocktier.longown.pro` 保持美/欧/日/韩 \$6.99 基准价的前提下，用 API 下调 `ID`/`VN`/`TH`/`PH`/`MY` 等东南亚市场价格档位，提升新兴市场付费转化。
+4. **多币种汇总失真修复 + ASO 转化强化**
+   - 当用户记录不同币种物品时，首页 `Daily Cost` 按主币种过滤或分组提示（避免 `$` 与 `¥` 直接相加）。
+   - 补全 1.1 `en-US` `whatsNew` 完整文案；替换 1 张 6.9" 宣传图主视觉，放大展示 **物理锯齿小票海报 + 成本衰减曲线** 差异化卖点。
+5. **真机全链路四项验收**
+   - 拿 1.0 过审包或 1.1 TestFlight 在真机实测：实拍氛围 Hero、3D 微倾海报保存、Widget 实时刷新、iCloud 同步与 StoreKit 沙盒购买/恢复。
 
 ---
 
-### Dispatch 4 · Phase 5 合入主干、签名体检、打包上传与提审
+### Dispatch 3.5 & 4 · 1.0 首版开发与提审（✅ 已全部完成收口，`WAITING_FOR_REVIEW`）
 
-> **状态（2026-12-09）**：步骤 0–4 全部完成——暗色复验、Icon、合入 master、secrets、archive-check、build 1、10 张 ASO 图、App 隐私、App + IAP 提审；剩余：等审核、真机四项、IAP 东南亚 PPP 细化。
+> 实时核验（2026-12-09 22:00 `asc-status.yml` `48318521406`）：`1.0 | IOS | WAITING_FOR_REVIEW | AFTER_APPROVAL`、`build 1 | VALID`、`com.rocktier.longown.pro | WAITING_FOR_REVIEW`。具体执行记录归档于 `progress.md` 与下方 `Execution Receipt`。
 
-> **极简人工原则（最高红线）**：能不让用户操作就不让用户操作！网页建档、GitHub Secrets 配置、PPP 定价、元数据填写、上传截图与提审**一律由 Agent 通过 `ego-browser` 或 `gh`/API 脚本全权执行**；**用户仅负责账号登录与二次验证（2FA）**（遇登录态过期即 `await task.handOff()` 请用户登录后恢复接管）。
-
-> 注：`Dispatch 3.5` 已在 `dispatch-3.5` 分支达成 `48252401518` 5/5 全绿。按 **0 → 4** 推进：
-
-0. **重跑 `screenshots` 复核暗色文字修复 + 设计生成第一性原理 App Icon（OpenPencil）+ 合入 `master`**
-   - **视觉修复复验**：已发现 `48252401518` 截图中深色主题下 `.primary` 文字呈黑色（`ContentView.swift` 缺少 `.environment(\.colorScheme, ...)` 与 `.preferredColorScheme(...)`），已顺手修复；请触发一次 `screenshots` 验证所有深色页面文字均恢复亮白清晰后，再将 `dispatch-3.5` 合入 `master`。
-   - **第一性原理 App Icon（1024×1024，用本机 `openpencil` 绘制）**：
-     - **核心符号**：`Cost ÷ Time` 的抽象几何化——一条从左上高点 `(270, 250)` 顺滑俯冲、渐近贴平至右下地平线 `(760, 740)` 的反比例衰减曲线（粗 52px 圆角端头），下方配一条极淡 14% 透明冰蓝水平基准线。一图双关：既是 **`Longown` 首字母 `L` 的优雅几何变体**，也是 **时间将成本摊薄成轻盈** 的本质曲线。
-     - **家族视觉令牌**：直角 1024×1024（无圆角透明边，由 iOS 自动切圆角），背景为 `Blue Hour` 深海夜蓝渐变 `#0E1116`（左上）→ `#161E29`（右下）；主曲线采用冰蓝 `#9ED4F2` → 浅冰白 `#D8EFFC` 渐变，曲线右侧末端嵌一颗 22px 亮白高光圆点（带柔和径向微光），象征「今日不断下降的新低点」。
-     - **落盘接入**：用本机 `openpencil` 生成预览至 `/Users/danglei/Downloads/longown-icon-preview.png` 并肉眼确认后，写入 `Sources/LongownApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` + `Contents.json`，并在 `project.yml` 补全 `Assets.xcassets` 与 `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` 后通过 `ci.yml` 编译验证。
-
-1. **前置：全自动配置 GitHub Actions Secrets（Agent 通过 `ego-browser` / `gh` 执行，用户仅登录）**
-   - 目标仓库 `Rocktier/long-own` 仅需 4 项：`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_PRIVATE_KEY`、`ASC_TEAM_ID`（Team ID 已知为 `7384875SK5`，Key ID / Issuer ID 同 Deeplog）。
-   - Agent 自行检索本机或通过 `ego-browser` 登录 GitHub (`https://github.com/Rocktier/long-own/settings/secrets/actions`) 与 ASC API Keys 页面处理/写入 Secrets（仅在需要登录或 2FA 时 `handOff` 给用户）。
-
-2. **签名与包体检**
-   - `gh workflow run archive-check.yml --repo Rocktier/long-own`，确认主 App 与 `.appex` 的 provisioning profile 均包含 `group.com.rocktier.longown` 与 `iCloud.com.rocktier.longown`。
-
-3. **正式出包上传**
-   - `gh workflow run release.yml --repo Rocktier/long-own -f build_number=1`，核实 `ARCHIVE SUCCEEDED`、`EXPORT SUCCEEDED`、`prune_api_dev_certs.py` 正常。
-   - `gh workflow run asc-status.yml --repo Rocktier/long-own`，确认 `build 1 | VALID | expired=False`。
-
-4. **ASC 元数据、PPP 定价与提审（`ego-browser` 全权操作）**
-   - 使用已落地的 `scripts/compose-store-screenshots.swift` 与 `48252401518` 真迹截图生成 10 张 6.9"（1320×2868）宣传图。
-   - 通过 `ego-browser` 在 ASC 完成：配置 `com.rocktier.longown.pro` 东南亚 PPP 阶梯定价、填入 10 语商店文案（见 `docs/asc/`）、填写隐私政策 URL 与隐私问卷（无第三方追踪，仅本地 + iCloud）、上传 10 张 6.9" 宣传图、挂入 `build 1`（`AFTER_APPROVAL`）并提交审核。
-   - 跑 `asc-status.yml` 二次核验 `1.0 | WAITING_FOR_REVIEW`，更新 `task_plan.md`、`progress.md` 与本文件 `Execution Receipt`。
+> **极简人工原则（最高红线，持续有效）**：能不让用户操作就不让用户操作！网页建档、GitHub Secrets 配置、PPP 定价、元数据填写、上传截图与提审**一律由 Agent 通过 `ego-browser` 或 `gh`/API 脚本全权执行**；**用户仅负责账号登录与二次验证（2FA）**。
 
 ---
 

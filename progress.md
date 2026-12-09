@@ -98,3 +98,11 @@
 8. **剩余**：等审核；真机四项；IAP 东南亚 PPP 细分；en-US whatsNew 为空（首版可接受）。
 9. **隐私政策**：官网 `/privacy/longown` 已上线（200）；增量 MD 交付在 `/Users/danglei/Downloads/longown-privacy-policy.md`（新增页 + 总页加一行）。
 10. **CI**：docs 回写 push `48308534922` 3/3 ✅（storekit-live / screenshots 按设计 skip）。
+
+## Session: 2026-12-09（晚 · 审核核验 & 1.1 商业化严苛复盘）
+
+1. **实时核验**：`asc-status.yml`（`48318521406`）确认 `Longown 1.0 (build 1)` 与 `com.rocktier.longown.pro` 均处于 `WAITING_FOR_REVIEW`；同步核验 `Deeplog`（`48318538845`）`1.6 (build 9)` `WAITING_FOR_REVIEW`、`1.5` 在售。
+2. **严苛评审与盈利复盘**：
+   - 确立产品最高准则：以「最严苛 App Store 评审 + 海外盈利最大化」为唯一标准，写入 `findings.md` 与 `HANDOFF.md`。
+   - 指出 1.0 商业化与留存三处硬伤：① 免费限额 10 件过宽稀释 Pro 转化；② 缺里程碑/保修本地通知召回导致次日无打开动力；③ 异币种条目未做分离/折算处理。
+   - 已将上述改造编排为 **1.1（`Dispatch 5`）** 写入 `HANDOFF.md` 与 `task_plan.md` Phase 7，待 1.0 过审后立即开分支推进。
