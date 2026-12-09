@@ -96,3 +96,5 @@
 6. **提审**：首次 App-only 提交 → 发现 IAP 未入单；API 不允许撤回提交单，用网页「将此版本从审核中移除」把版本置 `DEVELOPER_REJECTED`，再用 API 新建提交单 `84cf3be9`，同时加入 `appStoreVersion` 与 `inAppPurchaseVersion`，提交成功。
 7. **核验**：`1.0 | WAITING_FOR_REVIEW`、IAP `WAITING_FOR_REVIEW`、提交单 `84cf3be9 | WAITING_FOR_REVIEW`、`build 1 | VALID`。
 8. **剩余**：等审核；真机四项；IAP 东南亚 PPP 细分；en-US whatsNew 为空（首版可接受）。
+9. **隐私政策**：官网 `/privacy/longown` 已上线（200）；增量 MD 交付在 `/Users/danglei/Downloads/longown-privacy-policy.md`（新增页 + 总页加一行）。
+10. **CI**：docs 回写 push `48308534922` 3/3 ✅（storekit-live / screenshots 按设计 skip）。
