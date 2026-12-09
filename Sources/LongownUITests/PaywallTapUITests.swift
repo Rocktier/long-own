@@ -12,14 +12,29 @@ final class PaywallTapUITests: XCTestCase {
 
     func testTapBuyButtonProducesFeedback() throws {
         app.launchArguments = [
-            "-uiTestPaywall",
+            "-uiTestSeed",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
         app.launch()
 
+        // 付费墙挂在 Settings tab 内，走真实入口：Settings → Pro。
+        let settings = app.buttons["tab.settings"]
+        if settings.waitForExistence(timeout: 15) {
+            settings.tap()
+        } else {
+            app.tabBars.buttons.element(boundBy: 2).tap()
+        }
+        let pro = app.buttons["settings.pro"]
+        guard pro.waitForExistence(timeout: 10) else {
+            print(app.debugDescription)
+            XCTFail("Pro entry missing in settings")
+            return
+        }
+        pro.tap()
+
         let buy = app.buttons["paywall.buy"]
-        let appeared = buy.waitForExistence(timeout: 45)
+        let appeared = buy.waitForExistence(timeout: 20)
         if !appeared { print(app.debugDescription) }
         XCTAssertTrue(appeared, "Paywall never appeared")
         XCTAssertTrue(buy.isHittable, "Buy button not hittable")

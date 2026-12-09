@@ -9,7 +9,6 @@ struct LongownApp: App {
     @State private var themeController = ThemeController()
     @State private var appModel: AppModel?
     private let uiTestSeed = ProcessInfo.processInfo.arguments.contains("-uiTestSeed")
-    private let uiTestPaywall = ProcessInfo.processInfo.arguments.contains("-uiTestPaywall")
 
     var body: some Scene {
         WindowGroup {
@@ -32,7 +31,6 @@ struct LongownApp: App {
                 appModel = model
                 await model.load()
                 if uiTestSeed { await model.seedDemoIfNeeded() }
-                if uiTestPaywall { model.showingPaywall = true }
                 await store.configure()
             }
             .onOpenURL { url in
