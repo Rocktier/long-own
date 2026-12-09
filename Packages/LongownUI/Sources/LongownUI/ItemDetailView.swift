@@ -5,6 +5,7 @@ import LongownCore
 public struct ItemDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
 
     private let item: OwnedItem
     private let currencyCode: String
@@ -171,12 +172,14 @@ public struct ItemDetailView: View {
         .navigationTitle(item.name)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                if let onClose {
-                    Button(String(localized: "Close")) { onClose() }
-                        .accessibilityIdentifier("detail.close")
+                Button(String(localized: "Close")) {
+                    if let onClose { onClose() } else { dismiss() }
                 }
+                .accessibilityIdentifier("detail.close")
             }
-            Button(String(localized: "Edit")) { onEdit() }
+            ToolbarItem(placement: .primaryAction) {
+                Button(String(localized: "Edit")) { onEdit() }
+            }
         }
     }
 
