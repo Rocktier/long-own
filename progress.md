@@ -113,3 +113,9 @@
 2. **拒审原文**：**Guideline 2.1 – Information Needed – New App Submission**。Apple 要求物理设备录屏（从启动开始，覆盖典型流程与付费内容）+ 7 项说明（目的/受众、功能入口、外部服务、区域差异、监管/第三方素材、IAP 内容），并强调提交前需在支持的物理设备上自测。
 3. **处置**：写入 `HANDOFF.md` Dispatch 6（含英文回复草稿、Notes 更新项、同单重提步骤）与回执；`task_plan.md` 状态改为 rejected。
 4. **阻断**：物理设备录屏只能由用户提供；视频到位前无法重提。
+
+## Session: 2026-12-12（等 SE 2 · 本机复核）
+
+1. 本机复跑：`CoreTests 51/51`、`DataTests 26/26`、`LongownUI swift build`（92.67s）、`sync_localizations.py --check`（10 语 113 条）全部通过。
+2. 状态：1.0 `REJECTED`（Guideline 2.1），等 iPhone SE 2 到货录屏；未做任何 ASC 操作。
+3. 台账修正：HANDOFF 本机验证 47/47→51/51、105→113 条。
