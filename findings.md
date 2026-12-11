@@ -79,3 +79,9 @@
 - **年龄分级新 schema**：`ageRatingDeclarations` 只允许 UPDATE；必填布尔项：`unrestrictedWebAccess`、`lootBox`、`socialMedia`、`parentalControls`、`userGeneratedContent`、`messagingAndChat`、`advertising`、`gambling`、`ageAssurance`、`healthOrWellnessTopics`；枚举项用 `NONE`（含 `gunsOrOtherWeapons`）。`gamblingAndContests`、`augmentedReality`、`news`、`blockchain`、`casinoGambling` 已不存在。
 - **App 价格免费**：`/appPricePoints?filter[territory]=USA` 找 `customerPrice=0.0`，POST `/appPriceSchedules`，inline id 用 `${...}` 形式。
 - **提交前置**：copyright、`contentRightsDeclaration`、免费价格 schedule、App 隐私发布缺一都会在 `reviewSubmissionItems` 返回关联错误。
+
+## 6. 1.1 本机审计（2026-12-12，未改代码）
+
+- **CostDecayChart 线性时间轴已确认**：`Packages/LongownUI/Sources/LongownUI/CostDecayChart.swift` 的 `curvePath` 用 `day = 1 + t * (days - 1)` 等距采样。400+ 天物品在 `t≈0.05` 处就跌到今日价，左端呈 L 形；1.1 应改平方根/对数时间刻度。
+- **照片内存尖峰已确认**：`AppModel` 启动时把所有物品的 `photoData`（1200px 原图，`@Attribute(.externalStorage)`）读入 `photos: [UUID: Data]`，`ItemsView` 首页直接消费全量 Data。百件带图物品在 3GB RAM 设备上存在 OOM 风险；1.1 需拆 `thumbData`（120px 列表缩略图）+ 详情页按需读原图。
+- 两项均属 Dispatch 5，**等 1.0 过审后开 `feature/v1.1-monetization` 再动代码**；本次只做审计确认。

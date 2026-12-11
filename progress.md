@@ -119,3 +119,9 @@
 1. 本机复跑：`CoreTests 51/51`、`DataTests 26/26`、`LongownUI swift build`（92.67s）、`sync_localizations.py --check`（10 语 113 条）全部通过。
 2. 状态：1.0 `REJECTED`（Guideline 2.1），等 iPhone SE 2 到货录屏；未做任何 ASC 操作。
 3. 台账修正：HANDOFF 本机验证 47/47→51/51、105→113 条。
+
+## Session: 2026-12-12（1.1 前置审计 · 未改代码）
+
+1. 确认 `CostDecayChart` 用线性天数等距采样，400+ 天物品左端 L 形；修复方向为平方根/对数时间轴。
+2. 确认 `AppModel` 启动即把全部 1200px `photoData` 读入内存字典，首页消费全量 Data；需双层缓存（120px 缩略图 + 详情按需原图）。
+3. 两项均等 1.0 过审后随 `feature/v1.1-monetization` 落地；本次只记录，无代码改动。
