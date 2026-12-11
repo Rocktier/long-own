@@ -187,3 +187,52 @@
 5. **无 Xcode 全托管发包红线（长期约束）**：本机没有 Xcode，禁止执行依赖本地 `xcodebuild` / `simctl` 的命令；iOS 编译、打包、签名、上传 ASC、状态查询全套流水线直接借鉴并复刻 `Deeplog/.github/workflows/`（`ci.yml`、`archive-check.yml`、`release.yml`、`asc-status.yml`）及 `Deeplog/scripts/prune_api_dev_certs.py`，在 GitHub Actions `macos-26` 上完成。
 6. **分享即拉新红线（MVP 核心链路）**：分享海报系统（`ShareStudioView`）随 1.0 同步上线，必须精细打磨：支持多模板、一键隐私隐藏原价、3:4 / 9:16 切换、里程碑及退役结算时机触发，以高审美自然驱动社交传播。
 7. **产品克制原则**：不出现消费焦虑文案、不推订阅制、不搞弹窗轰炸；把“越用越省、惜物长久”的正向反馈放在核心视觉层级。
+
+
+---
+
+## 5. 代码级深度准备包（1.1 现存暗坑修复 + 差异化亮点 & 极致动效规格 · 2026-12-12 源码审计）
+
+> **约束**：当前 `1.0 (build 1)` 处于 `REJECTED (2.1)` 等待 iPhone SE 2 真机录屏提审，**过审前严禁改动 1.0 基线源码**。以下全部纳入 `1.1` 开发包（与 `Dispatch 5` 合并推进）。
+
+### A. 源码审计暴露的 3 个真缺陷（1.1 首周必修）
+
+1. **`ShareStudioView.swift:390` 导出宽高比反转 Bug**：
+   - `tall ? 1080 : 1080, height: tall ? 1440 : 1920` 导致 `tall == true` 时实际导出 `3:4 (1080×1440)`、`tall == false` 时导出 `9:16 (1080×1920)`，与 UI 按钮标签完全相反。
+2. **`AddItemSheet.swift` 缺失 `trackingMode` 入口**：
+   - `OwnedItem` 与 `OwnershipEngine` 已支持 `.perDay` / `.perUse`，但 `AddItemSheet` 未暴露切换器，导致 `perUse`（按次计价）物品在新建/编辑流中实际不可达；同时分类 Picker 为 `segmented`（6 项挤占小屏易截断，需改流式胶囊或菜单）。
+3. **免费额度与 Pro 门控漏斗未闭环**：
+   - `PlanLimits.free`（`PlanLimits.swift:17`）当前为 `10` 件，且 `ContentView.swift:115-117` 未对 CSV/JSON 导出拦截免费用户，与 `PaywallView.swift:73` 文案冲突；1.1 按计划收紧至 `3` 件并补齐导出/高阶小票模板门控。
+
+### B. 竞品空白功能亮点（直接基于现有 `OwnershipEngine` / `ReceiptShape` / `WidgetSnapshot`）
+
+1. **「回本雷达 & 二手残值滑块」（Break-even & Resale Simulator）**
+   - **现状缺口**：`OwnedItem` 已有 `price` 与 `soldPrice`，`CostDecayChart` 仅画静态 `1/t` 曲线。
+   - **代码方案**：在 `Packages/LongownCore/Sources/LongownCore/OwnershipEngine.swift` 新增 `simulatedNetDailyCost(item:estimatedResale:at:)`；在 `ItemDetailView` 的 `CostDecayChart` 下方增加「假设今天按 $X 二手出掉」实时滑块，拖拽时曲线叠加「真实净成本线」与「每日 1 杯咖啡基准线」，直观算出“现在卖出相当于每天仅花费 $0.38”。
+2. **「善终/回本小票」单品直出（`ShareStudioView` 传入 `initialItemId`）**
+   - **现状缺口**：`ShareStudioView.swift:62-65` 写死取持有最久的 `active` 物品，导致刚标记 `retired`/`sold` 的物品无法生成专属结算小票。
+   - **代码方案**：给 `ShareStudioView` 增加 `initialItemId: UUID?`；在 `ItemDetailView` 触发 `retired`/`sold` 落章后立即浮出「生成善终小票」主按钮，`ReceiptShape` 自动展示 `购入价 - 售出回血 = 净成本`、`陪伴天数`、`最终日均`，强化情绪闭环与社交裂变。
+3. **iOS 17 Interactive Widget「桌面无感记一次」**
+   - **现状缺口**：`Sources/LongownWidget/LongownWidget.swift` 仅静态展示，且无独立 `UsageLog` 时手动进入详情点 `+1 Use` 路径偏深。
+   - **代码方案**：复用现有 `AppModel.writeSnapshot()` App Group 通道，新增 `IncrementItemUseIntent: AppIntent`，在桌面中/大号 Widget 上直接提供 `+1` 按钮，给球鞋/相机/耳机等 `perUse` 物品零阻力记次。
+
+### C. 极致动效与视觉升级规格
+
+1. **`CostDecayChart` 触摸 Scrubbing**：支持手指在日均衰减曲线上左右滑动查看「第 N 天」精确成本，联动 `CostRateText`（`.numericText(countsDown: true)`）数字实时倒数 + `.selection` 触觉。
+2. **`ItemsView` 画廊/列表双模切换 + 左滑快捷动作**：利用已存的压缩实拍图，新增 2 列 Bento 画廊视图，通过 `matchedGeometryEffect` 与列表模式切换；列表行增加 `.swipeActions` 一键 `+1 Use`（触发 `MilestoneMiniRing` 脉冲高亮）或快速归档。
+3. **`InsightsView` 从静态堆叠升级为可交互资产盘点**：为 `By Category` 进度条增加点击下钻过滤，并新增「全屋日均燃耗趋势 / 已回血占比环形图」。
+4. **`PaywallView` 价值锚点重塑**：动态读取用户已追踪物品的累计天数与平均日均降幅，替代当前单调文本列表（`PaywallView.swift:31-112`），在触顶或导出拦截时给出具体价值对比。
+
+
+### D. 真机到位前可执行队列（Pre-Device Sprint · 不等 SE 2）
+
+> 严格在独立分支 `feat/1.1-prep` 推进，**`master` 必须保持 `1.0 (build 1)` 原样等待 SE 2 到货录屏重提**。
+
+1. **1.1 现存 Bug 与逻辑/单测先行（本机 `CoreTests` + `DataTests` + `sync_localizations.py --check`）**：
+   - 修复 `ShareStudioView.swift:390` `tall` 宽高比反转；补齐 `AddItemSheet` `trackingMode` 切换与分类选择器优化；收紧 `PlanLimits.free`（10→3）并打通导出门控与 `ShareStudioView(initialItemId:)`。
+   - 在 `OwnershipEngine.swift` 实现 `simulatedNetDailyCost`（二手残值滑块引擎）与对应单测；实现 `IncrementItemUseIntent`（Widget `+1`）与 `CostDecayChart` Scrubbing / `ItemsView` 画廊视图，跑通 CI `5-job`。
+   - 为上述新增词条补齐 10 语本地化并通过 `sync_localizations.py --check`。
+2. **2.1 录屏重提零阻力准备**：
+   - 基于 `Dispatch 6` 固化一份按秒拆解的 SE 2 录屏分镜清单与 7 项英文回复终稿，确保 SE 2 到货后 10 分钟内完成录屏并重提。
+3. **留待 SE 2 到货后**：
+   - 实机安装 `1.0 (build 1)` 录制完整操作视频并提交审核；1.0 过审后再将 `feat/1.1-prep` 合入 `master` 发版，并联动 `ego-browser` 细化东南亚 PPP 定价。
