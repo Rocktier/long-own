@@ -74,7 +74,7 @@
 > The attached screen recording was captured on a physical iPhone running the latest iOS, starting from app launch and covering adding an item, viewing its cost decay, sharing a poster, and opening the Pro paywall.
 > ```
 >
-> **阻断项**：物理设备录屏只能由用户提供；拿到视频前无法完成重提。
+> **阻断项与到货排期**：物理设备录屏只能由用户提供；用户已购 **iPhone SE 2（预计后天到货）**，到货后升级至最新 iOS 26.x 走 TestFlight 安装 `build 1` 录屏即可解除阻断（并可顺带验收 4.7 寸小屏布局）。
 
 ### Dispatch 5 · 1.1 商业化重塑、留存召回与盈利深化（⚠️ 等 1.0 过审 `READY_FOR_SALE` 后再开 `feature/v1.1-monetization` 分支）
 
@@ -92,7 +92,11 @@
    - 当用户记录不同币种物品时，首页 `Daily Cost` 按主币种过滤或分组提示（避免 `$` 与 `¥` 直接相加）。
    - 补全 1.1 `en-US` `whatsNew` 完整文案；替换 1 张 6.9" 宣传图主视觉，放大展示 **物理锯齿小票海报 + 成本衰减曲线** 差异化卖点。
 5. **真机全链路四项验收**
-   - 拿 1.0 过审包或 1.1 TestFlight 在真机实测：实拍氛围 Hero、3D 微倾海报保存、Widget 实时刷新、iCloud 同步与 StoreKit 沙盒购买/恢复。
+   - 用即将到货的 **iPhone SE 2** 实测：实拍氛围 Hero、3D 微倾海报保存、Widget 实时刷新、iCloud 同步与 StoreKit 沙盒购买/恢复，以及 `375×667pt` 小屏适配（`ShareStudioView` / `ItemDetailView`）。
+6. **行业最高标准深度升级（1.1 / 1.2 演进）**
+   - **代码架构（双层照片缓存防 OOM）**：首页列表改用 `120px` 轻缩略图（`thumbData`），`1200px` 原图仅在进详情页/分享页按需异步读取，彻底消除百件带图物品在 SE 2（3GB RAM）下的内存尖峰。
+   - **UI 曲线审美修复（`CostDecayChart`）**：截图实测显示 400+ 天物品的线性 X 轴曲线在左侧 5% 垂直砸底变成 L 形折线；改用 **平方根/对数时间刻度**，让 Day 1 → Day 30 → Day 365 的衰减弧线饱满舒展，与 `AppIcon` 视觉符号一脉相承。
+   - **独特产品亮点**：① **「年度持有报告（Longown Wrapped）」与性价比之王排行**（年底自动总结最省钱的冠军装备与陪你最久的老伙计，专供年底社交病毒转发）；② **纯离线 `VisionKit` 小票 OCR 建档**（1.2/2.0，拍购物小票自动本地识别价格与购入日期填表，0 网络请求、建档缩至 2 秒）。
 
 ---
 
