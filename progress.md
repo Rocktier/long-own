@@ -106,3 +106,10 @@
    - 确立产品最高准则：以「最严苛 App Store 评审 + 海外盈利最大化」为唯一标准，写入 `findings.md` 与 `HANDOFF.md`。
    - 指出 1.0 商业化与留存三处硬伤：① 免费限额 10 件过宽稀释 Pro 转化；② 缺里程碑/保修本地通知召回导致次日无打开动力；③ 异币种条目未做分离/折算处理。
    - 已将上述改造编排为 **1.1（`Dispatch 5`）** 写入 `HANDOFF.md` 与 `task_plan.md` Phase 7，待 1.0 过审后立即开分支推进。
+
+## Session: 2026-12-10（1.0 拒审 · Guideline 2.1）
+
+1. **状态核验**：ASC API + Resolution Center 确认 `1.0 | REJECTED`、提交单 `84cf3be9 | 问题未解决`、IAP `Longown Pro | 可供审核`。
+2. **拒审原文**：**Guideline 2.1 – Information Needed – New App Submission**。Apple 要求物理设备录屏（从启动开始，覆盖典型流程与付费内容）+ 7 项说明（目的/受众、功能入口、外部服务、区域差异、监管/第三方素材、IAP 内容），并强调提交前需在支持的物理设备上自测。
+3. **处置**：写入 `HANDOFF.md` Dispatch 6（含英文回复草稿、Notes 更新项、同单重提步骤）与回执；`task_plan.md` 状态改为 rejected。
+4. **阻断**：物理设备录屏只能由用户提供；视频到位前无法重提。

@@ -1,7 +1,7 @@
 # HANDOFF · Longown Agent 协作与交接协议
 
 > **角色与用法**：本文件是规划 Agent 与执行 Agent 之间的现役接口，保留当前基线、下一棒精确派发指令与从 Deeplog 继承的工程红线。
-> **更新于**：2026-12-09 22:02（`1.0 (build 1)` + IAP 确认 `WAITING_FOR_REVIEW`；已确立「最严苛评审 + 海外盈利最大化」原则，并完成 **1.1 (`Dispatch 5`)** 商业化与增长规划）
+> **更新于**：2026-12-10（**1.0 被拒：Guideline 2.1 – Information Needed**；需物理设备录屏 + 7 项说明，补齐后与 IAP 同单重提；面试内容见 Dispatch 6）
 
 ---
 
@@ -16,12 +16,65 @@
 | 代码与仓库 | `/Users/danglei/Documents/vibe coding/iOS/Longown`；`origin` = `https://github.com/Rocktier/long-own.git`（**public**，已推送）。仓库不含任何凭证；4 个 `ASC_*` secrets 已写入 GitHub Actions（2026-12-09） |
 | 本机环境边界 | Swift 6.1.2 / Command Line Tools，无完整 Xcode 与 Simulator；`swift build/run` 与 `xcodegen 2.46.0` 可用；iOS 构建与测试依赖 GitHub Actions（`macos-26`） |
 | 本机验证状态 | `CoreTests` 47/47、`DataTests` 26/26（含 PDF 头自检）、`swift build --package-path Packages/LongownUI`、`xcodegen generate`、`sync_localizations.py --check`（10 语 / 105 词条）、Python/Shell 语法检查全部通过 |
-| Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、$6.99、10 语本地化、审核截图与 174 区可用性已配；**1.0 (build 1) 与 IAP 同提交单 `84cf3be9`，均 `WAITING_FOR_REVIEW`** |
+| Portal / ASC 状态 | 已注册 `com.rocktier.longown`、`com.rocktier.longown.widget`、`group.com.rocktier.longown`、`iCloud.com.rocktier.longown`，双 App ID 均已关联 App Group + CloudKit 并 Confirm；ASC App ID `6844368558`（174 国，剔除中国大陆）；IAP `com.rocktier.longown.pro` Apple ID `6844371362`、$6.99、10 语本地化、审核截图与 174 区可用性已配；**`1.0 (build 1)` `REJECTED`（Guideline 2.1），IAP `可供审核`，提交单 `84cf3be9` `问题未解决`** |
 | 云端 CI 状态 | `dispatch-3.5` 5-job `48298378401` **5/5 全绿**（暗色文字修复 + Icon 编译 + 10 屏截图）；master push CI `48308534922` 3/3 ✅；`archive-check` `48301663407` 通过（appex profile 含 `iCloud.com.rocktier.longown`）；master 已合入 `dispatch-3.5` |
 
 ---
 
 ## 2. Active Dispatch（下一棒指令 · Agent 直接执行）
+
+### Dispatch 6 · 1.0 拒审处理（最高优先级，先于 Dispatch 5）
+
+> **拒审结论（2026-12-10 读取 Resolution Center 原文）**
+>
+> - 状态：`iOS App 1.0 | REJECTED`；提交单 `84cf3be9 | 问题未解决`；IAP `Longown Pro | 可供审核`
+> - 指引：**Guideline 2.1 – Information Needed – New App Submission**
+> - Apple 原文要点：
+>   - “We need additional information to better understand the app and complete the review.”
+>   - “Before submitting, run the submitted build through your own testing and quality assurance process on supported physical devices. App Review is intended for apps and metadata that are complete and ready for App Store customers.”
+>   - 要求回复 Resolution Center，并把同样内容写入 App Review Information → Notes：
+>     1. **物理设备屏幕录制**（最新系统；从启动开始展示典型流程；涉及付费内容需拍购买流程）
+>     2. App 目的、目标受众、解决的问题与价值
+>     3. 主要功能的使用/设置说明（含任何登录凭据或示例文件）
+>     4. 交付核心功能所用的外部服务/工具/平台（数据源、认证、支付、AI 等）
+>     5. 各区域功能差异说明，或确认全球一致
+>     6. 若属强监管行业或含受保护第三方素材，提供授权文件
+>     7. IAP 可购买的具体内容
+>   - 另列常见问题：2.1 崩溃/无法访问、2.3.3 截图必须是真实使用界面、3.1.1 IAP 需随 App 一起配置提交、3.2 仅面向特定组织时改用其他分发方式。
+>
+> **处理步骤（按序）**
+>
+> 1. **用户录制物理设备视频**（Agent 无法代录）：iPhone 最新系统 → 从桌面启动 Longown → 空状态 `Load Sample Gear` 或 `+` 新建物品（拍照/价格/日期）→ 详情页看日均与衰减曲线 → 分享海报（隐藏价格、3:4/9:16）→ Settings → Pro → 触发付费墙（无需真实付款，展示可购买内容即可）。时长 1–2 分钟。
+> 2. **回复 Resolution Center** + 写 Notes：使用下方英文草稿；把视频链接/附件一并提供（ASC 消息可附件，或先上传可访问链接）。
+> 3. **App Review Information → Notes** 更新为同一文本（当前 Notes 已有账号/数据/IAP 段落，可合并）。
+> 4. **重新提交**：版本回到 `PREPARE_FOR_SUBMISSION` 后，与 IAP 同一提交单（`appStoreVersion` + `inAppPurchaseVersion`）重提；IAP 当前 `可供审核`。
+>
+> **回复草稿（英文，可直接发）**
+>
+> ```
+> Thank you for the guidance. Longown is a cost-per-day tracker for things people own. It helps users see how the cost of an item falls over time, decide when to retire or sell it, and share clean cards that hide the purchase price.
+>
+> Target audience: people who keep durable goods (electronics, clothing, gear) and want a calm, private record of their long-term value. The problem it solves: ordinary expense apps record a purchase once, but Longown shows the ongoing cost per day and the moment an item becomes "worth it".
+>
+> Main features and how to access them:
+> 1. Launch the app. No account or sign-up is required.
+> 2. Tap "Load Sample Gear" on the empty state (or "+") to add an item: name, price, purchase date, optional photo, category, and warranty.
+> 3. Open the item to see its cost per day, holding days, the cost-decay chart, and milestones.
+> 4. Tap Share to create a poster; "Hide purchase price" removes the price, and 3:4 / 9:16 switches the aspect ratio.
+> 5. Settings → Unlock Pro opens the one-time purchase paywall.
+>
+> External services: none beyond Apple frameworks. Data is stored locally with SwiftData and, when the user enables iCloud, in the user's own private CloudKit container (iCloud.com.rocktier.longown). Purchases use Apple StoreKit. There are no third-party SDKs, analytics, ads, or Rocktier servers.
+>
+> Regional differences: none. The app behaves the same in all offered regions. It is not offered in mainland China.
+>
+> Regulated industry / third-party material: not applicable.
+>
+> In-App Purchase: one non-consumable item, "Longown Pro" ($6.99 US base). It unlocks unlimited items, iCloud sync, and CSV / JSON / PDF export. The app itself is free.
+>
+> The attached screen recording was captured on a physical iPhone running the latest iOS, starting from app launch and covering adding an item, viewing its cost decay, sharing a poster, and opening the Pro paywall.
+> ```
+>
+> **阻断项**：物理设备录屏只能由用户提供；拿到视频前无法完成重提。
 
 ### Dispatch 5 · 1.1 商业化重塑、留存召回与盈利深化（⚠️ 等 1.0 过审 `READY_FOR_SALE` 后再开 `feature/v1.1-monetization` 分支）
 
@@ -52,6 +105,14 @@
 ---
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
+
+### 2026-12-10 · 1.0 拒审（Guideline 2.1 – Information Needed）
+
+- Last Task: 读取 Resolution Center 原文并回写拒审原因、处理步骤与英文回复草稿
+- Verified: ASC 版本 `1.0 | REJECTED`；提交单 `84cf3be9 | UNRESOLVED_ISSUES`；IAP `Longown Pro | 可供审核`；拒审消息时间 2026-12-09 09:07（America/Los_Angeles）
+- Root Cause: Guideline 2.1 信息不足——Apple 要求物理设备录屏 + 7 项说明（目的/受众、功能入口、外部服务、区域差异、监管/第三方素材、IAP 内容），并强调提交前需在支持的物理设备上完成自测
+- Blocker: 物理设备录屏只能由用户录制；视频是重提前置
+- Next: 用户录屏 → 回复 Resolution Center + 更新 Notes → 版本与 IAP 同单重提
 
 ### 2026-12-09 · build 1 上传 + App + IAP 提审（WAITING_FOR_REVIEW）
 

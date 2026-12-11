@@ -14,7 +14,7 @@
 
 ## Current Phase
 
-- **当前阶段**：Phase 5 已收口——1.0 与 Longown Pro 内购均已提交审核 `WAITING_FOR_REVIEW`（build 1 VALID）。剩余：等审核、真机四项、IAP 东南亚 PPP 细化。
+- **当前阶段**：**1.0 被拒（Guideline 2.1 – Information Needed）**——需物理设备录屏 + 7 项说明，补齐后与 IAP（`可供审核`）同单重提；处理方案见 `HANDOFF.md` Dispatch 6。1.1（Phase 7）仍等 1.0 上架后启动。
 - **已就绪输入**：
   - 需求与立项基线：[PROJECT_BRIEF.md](file:///Users/danglei/Documents/vibe%20coding/iOS/Longown/PROJECT_BRIEF.md)
   - Deeplog 同源家族风格 v2 原型图（4 张 2x PNG + `.fig`）：`/Users/danglei/Downloads/longown-prototype-v2/`
@@ -130,7 +130,7 @@ Longown/
 - [x] Developer Portal 注册 Bundle ID（`com.rocktier.longown` & `com.rocktier.longown.widget`），开通 App Group + iCloud/CloudKit + In-App Purchase。
 - [x] App Store Connect 建 App（定名 `Longown - Cost Per Day Tracker`，**销售区域剔除中国大陆**），创建一次性买断 IAP 商品；基准价 $6.99 已设，**东南亚 PPP 细分仍待补**。
 - [x] 复用 `compose-store-screenshots.swift` 生成暖纸白撞色 6.9" 宣传图 10 张，配置多语言元数据与隐私政策 URL，完成提审（App + IAP 同一提交单 `84cf3be9`，`WAITING_FOR_REVIEW`）。
-- **Status:** done (2026-12-09，等待审核)
+- **Status:** rejected (2026-12-10，Guideline 2.1；待用户录屏后重提)
 
 ### Phase 7：1.1 商业化重塑、留存召回与增长闭环（1.0 过审后开新分支执行）
 - [ ] **收紧免费限额与重塑 Pro 护城河**（解决 1.0 给 10 件过宽、转化动力不足问题）：
