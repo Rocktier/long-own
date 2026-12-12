@@ -222,4 +222,34 @@ do {
     )
 }
 
+// MARK: - CostDecaySeries（1.1 预研）
+
+do {
+    print("[CostDecaySeries]")
+    let net = 1_299.0
+    let linear = CostDecaySeries.points(netCost: net, daysHeld: 401, samples: 3, scale: .linear)
+    let sqrt = CostDecaySeries.points(netCost: net, daysHeld: 401, samples: 3, scale: .squareRoot)
+    TestRunner.check(linear.count == 3, "线性采样点数")
+    TestRunner.check(
+        TestRunner.almostEqual(linear[0].day, 1) && TestRunner.almostEqual(linear[2].day, 401),
+        "线性首尾为 Day 1 / 今天"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(linear[1].day, 201),
+        "线性中点按天数等距"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(sqrt[1].day, 101),
+        "平方根中点把早期天数拉开（1 + 400×0.25）"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(sqrt[0].rate, net) && TestRunner.almostEqual(sqrt[2].rate, net / 401),
+        "首点原价、末点今日日均"
+    )
+    TestRunner.check(
+        CostDecaySeries.points(netCost: net, daysHeld: 0, samples: 1, scale: .linear).count == 2,
+        "样本数与天数下限保护"
+    )
+}
+
 TestRunner.finish()
