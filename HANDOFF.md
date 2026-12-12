@@ -112,6 +112,12 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
+### 2026-12-12 · build 3 UX 修复（加号/隐私开关/主题预览）
+
+- `fix/1.0-ux` → master `0ac8197`：加号顶部间距 + 导航栏实底；`Hide purchase price` 与画幅移到海报上方、保存按钮固定底部；主题下拉改为带背景/强调色样板的 Sheet。
+- build 3：release `48931399956` ✅，`build 3 | VALID`（`7ee3eb8f`），已挂 `Internal Testers`；测试员 `INSTALLED`，TestFlight 会推送更新。
+- 待用户用 build 3 重录 2.1 视频并复验三处。
+
 ### 2026-12-12 · build 2 文案纠偏与 TestFlight
 
 - `fix/1.0-copy` → master `e8ff4a2`：付费墙只保留「Unlimited active items / One-time purchase」；10 语商店描述改为 Pro 仅解除活跃上限，iCloud/导出对所有人开放。

@@ -148,3 +148,12 @@
 1. `build 2 | VALID`（`fdeaff4f`，release `48926756836`）；已挂 `Internal Testers` 组，`danglei328@163.com` 状态 `INVITED`。
 2. 付费墙与 10 语商店描述已按「Pro 只解除 10 件上限」修正；IAP 本地化仍被 ASC 锁定，重提前需网页改。
 3. 下一步：SE 2 接受三款 TestFlight 邀请 → RealWuhan 5.6 遮挡检查 / Longown 2.1 录屏 / Deeplog 1.6 四项。
+
+## Session: 2026-12-12（build 3 UX 修复）
+
+1. `fix/1.0-ux` → master `0ac8197`：
+   - `ItemsView` 加号增加顶部间距，导航栏改实底，与状态栏分离。
+   - `ShareStudioView`：`Hide purchase price` 与 3:4/9:16 移到海报上方；保存按钮 `safeAreaInset` 固定底部。
+   - `SettingsView`：主题从纯文字 Picker 改为带背景/强调色双色样板的 Sheet，选中打勾。
+2. 本机：LongownUI 编译通过；本地化 10 语 113 条一致。
+3. `build 3 | VALID`（`7ee3eb8f`，release `48931399956`），已挂 TestFlight，测试员 `INSTALLED`；待重录 2.1 视频与复验。
