@@ -155,8 +155,13 @@ public struct ItemsView: View {
             Button { onAdd() } label: {
                 Label(String(localized: "Add Item"), systemImage: "plus")
             }
+            .padding(.top, 6)
             .accessibilityIdentifier("items.add")
         }
+        #if os(iOS)
+        .toolbarBackground(theme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        #endif
     }
 }
 

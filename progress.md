@@ -125,3 +125,35 @@
 1. 确认 `CostDecayChart` 用线性天数等距采样，400+ 天物品左端 L 形；修复方向为平方根/对数时间轴。
 2. 确认 `AppModel` 启动即把全部 1200px `photoData` 读入内存字典，首页消费全量 Data；需双层缓存（120px 缩略图 + 详情按需原图）。
 3. 两项均等 1.0 过审后随 `feature/v1.1-monetization` 落地；本次只记录，无代码改动。
+
+## Session: 2026-12-12（1.1 预研分支）
+
+1. 分支 `feat/v1.1-prep`：新增 `CostDecaySeries`（linear / squareRoot 采样）+ 6 条单测；`CoreTests 57/57` 通过。
+2. 只提供纯逻辑 API，`CostDecayChart` 尚未切换，main 行为未变；等 1.0 过审后随 1.1 正式接入。
+
+## Session: 2026-12-12（2.1 Notes 纠偏）
+
+1. HANDOFF Dispatch 6 回复草稿第 7 项改口：Pro 只解除 10 件活跃上限；CSV/JSON/PDF 导出与 iCloud 对 1.0 所有用户可用，不再声称 Pro 解锁。
+2. 新发现并登记：`PaywallView` 功能清单与 10 语商店描述仍写「Pro 解锁 iCloud/导出」，与 1.0 实际行为不符；重提前必须二选一（改文案需新 build，或 1.1 真正门控），否则有 2.3.1 风险。
+
+## Session: 2026-12-12（1.0 文案纠偏 · build 2）
+
+1. `fix/1.0-copy`（合入 master `e8ff4a2`）：`PaywallView` 移除「Private iCloud sync / CSV and JSON export」两条 Pro 权益；10 语商店描述改为「Pro 仅解除活跃上限，iCloud 与导出对所有人开放」。
+2. 本机：LongownUI 编译通过、本地化 10 语 113 条一致、ASC selfcheck 无缺失。
+3. build 2：release run `48926756836`（上传中）；TestFlight 内部组 `Internal Testers`（`e30b8a47`）已建，测试员 `danglei328@163.com` 已加入，等 build 2 VALID 后挂组。
+4. IAP 本地化描述在 `READY_TO_SUBMIT` 状态被锁，PATCH 返回 409；重提前需网页修正或新 IAP 版本。
+
+## Session: 2026-12-12（build 2 VALID · TestFlight 就绪）
+
+1. `build 2 | VALID`（`fdeaff4f`，release `48926756836`）；已挂 `Internal Testers` 组，`danglei328@163.com` 状态 `INVITED`。
+2. 付费墙与 10 语商店描述已按「Pro 只解除 10 件上限」修正；IAP 本地化仍被 ASC 锁定，重提前需网页改。
+3. 下一步：SE 2 接受三款 TestFlight 邀请 → RealWuhan 5.6 遮挡检查 / Longown 2.1 录屏 / Deeplog 1.6 四项。
+
+## Session: 2026-12-12（build 3 UX 修复）
+
+1. `fix/1.0-ux` → master `0ac8197`：
+   - `ItemsView` 加号增加顶部间距，导航栏改实底，与状态栏分离。
+   - `ShareStudioView`：`Hide purchase price` 与 3:4/9:16 移到海报上方；保存按钮 `safeAreaInset` 固定底部。
+   - `SettingsView`：主题从纯文字 Picker 改为带背景/强调色双色样板的 Sheet，选中打勾。
+2. 本机：LongownUI 编译通过；本地化 10 语 113 条一致。
+3. `build 3 | VALID`（`7ee3eb8f`，release `48931399956`），已挂 TestFlight，测试员 `INSTALLED`；待重录 2.1 视频与复验。

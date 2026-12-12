@@ -70,10 +70,23 @@ public struct ShareStudioView: View {
                 Picker(String(localized: "Template"), selection: $template) {
                     ForEach(ShareTemplate.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.menu)
+
+                // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
+                Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
+                    .font(.subheadline)
+                    .accessibilityIdentifier("share.hidePrice")
+
+                Picker(String(localized: "Format"), selection: $tall) {
+                    Text("3:4").tag(false)
+                    Text("9:16").tag(true)
+                }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("share.format")
 
                 poster
-                    .frame(width: tall ? 270 : 270, height: tall ? 480 : 360)
+                    .aspectRatio(tall ? 9.0 / 16.0 : 3.0 / 4.0, contentMode: .fit)
+                    .frame(maxWidth: 340, maxHeight: tall ? 520 : 420)
                     .overlay {
                         // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
                         if !reduceMotion {
@@ -113,28 +126,21 @@ public struct ShareStudioView: View {
                                 }
                             }
                     )
-
-                Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
-                    .font(.subheadline)
-                    .accessibilityIdentifier("share.hidePrice")
-
-                Picker(String(localized: "Format"), selection: $tall) {
-                    Text("3:4").tag(false)
-                    Text("9:16").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("share.format")
-
-                Button { render() } label: {
-                    Label(String(localized: "Save Sharing Card"), systemImage: "square.and.arrow.down")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .foregroundStyle(theme.buttonText)
-                .accessibilityIdentifier("share.save")
             }
             .padding()
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button { render() } label: {
+                Label(String(localized: "Save Sharing Card"), systemImage: "square.and.arrow.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+            .foregroundStyle(theme.buttonText)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial)
+            .accessibilityIdentifier("share.save")
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
@@ -387,7 +393,7 @@ public struct ShareStudioView: View {
     }
 
     private func render() {
-        let size = CGSize(width: tall ? 1080 : 1080, height: tall ? 1440 : 1920)
+        let size = CGSize(width: 1080, height: tall ? 1920 : 1440)
         let renderer = ImageRenderer(content: poster.frame(width: size.width, height: size.height))
         guard let image = renderer.cgImage else { return }
         let data = NSMutableData()
