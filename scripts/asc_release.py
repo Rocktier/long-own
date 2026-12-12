@@ -778,6 +778,27 @@ def cmd_testflight(api: ASC) -> int:
     return 0
 
 
+def cmd_attach_build(api: ASC) -> int:
+    app_id = resolve_app(api)
+    version = pick_version(api, app_id, VERSION)
+    if not version:
+        raise SystemExit(f"找不到版本 {VERSION}")
+    builds = api.get(f"/apps/{app_id}/builds?limit=10").get("data", [])
+    valid = [
+        b for b in builds
+        if b["attributes"].get("processingState") == "VALID" and not b["attributes"].get("expired")
+    ]
+    valid.sort(key=lambda b: int(b["attributes"].get("version") or "0"), reverse=True)
+    if not valid:
+        raise SystemExit("没有可用 VALID build")
+    latest = valid[0]
+    api.request("PATCH", f"/appStoreVersions/{version['id']}/relationships/build", {
+        "data": {"type": "builds", "id": latest["id"]}
+    })
+    print(f"已将版本 {VERSION} 挂包更新为 build {latest['attributes'].get('version')} ({latest['id']})")
+    return 0
+
+
 def main() -> int:
     mode = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ASC_MODE", "inspect")).strip()
     if mode == "selfcheck":
@@ -794,6 +815,8 @@ def main() -> int:
         return cmd_submit(api)
     if mode == "testflight":
         return cmd_testflight(api)
+    if mode == "attach-build":
+        return cmd_attach_build(api)
     if mode == "all":
         code = cmd_prepare(api)
         if code:
