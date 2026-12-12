@@ -69,8 +69,6 @@ public struct PaywallView: View {
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 12) {
             feature(String(localized: "Unlimited active items"))
-            feature(String(localized: "Private iCloud sync across devices"))
-            feature(String(localized: "CSV and JSON export"))
             feature(String(localized: "One-time purchase, no subscription"))
         }
     }
