@@ -85,3 +85,10 @@
 - **CostDecayChart 线性时间轴已确认**：`Packages/LongownUI/Sources/LongownUI/CostDecayChart.swift` 的 `curvePath` 用 `day = 1 + t * (days - 1)` 等距采样。400+ 天物品在 `t≈0.05` 处就跌到今日价，左端呈 L 形；1.1 应改平方根/对数时间刻度。
 - **照片内存尖峰已确认**：`AppModel` 启动时把所有物品的 `photoData`（1200px 原图，`@Attribute(.externalStorage)`）读入 `photos: [UUID: Data]`，`ItemsView` 首页直接消费全量 Data。百件带图物品在 3GB RAM 设备上存在 OOM 风险；1.1 需拆 `thumbData`（120px 列表缩略图）+ 详情页按需读原图。
 - 两项均属 Dispatch 5，**等 1.0 过审后开 `feature/v1.1-monetization` 再动代码**；本次只做审计确认。
+
+## 7. 1.1 预研产物（分支，未合 main）
+
+- **`feat/v1.1-prep`（`8de343c`）**：`LongownCore/CostDecaySeries.swift`
+  - `CostDecayScale.linear / .squareRoot` 与 `CostDecaySeries.points(netCost:daysHeld:samples:scale:)`。
+  - 平方根轴把 400 天物品的中点从 Day 201 拉到 Day 101，早期下跌不再挤在横轴 5%。
+  - `CoreTests` 新增 6 条，**57/57** 本机通过；未接 UI、未改 main 行为。
