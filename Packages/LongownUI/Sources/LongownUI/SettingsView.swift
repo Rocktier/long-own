@@ -12,6 +12,7 @@ public struct SettingsView: View {
     private let onExportJSON: () -> Void
     private let onExportPDF: () -> Void
     private let onPro: () -> Void
+    @State private var showingThemePicker = false
 
     private static let currencies = [
         "USD", "EUR", "GBP", "JPY", "KRW", "CNY", "HKD", "TWD", "SGD",
@@ -44,14 +45,17 @@ public struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(String(localized: "Theme"), selection: Binding(
-                        get: { themeID },
-                        set: { onTheme($0) }
-                    )) {
-                        ForEach(Theme.all) { theme in
-                            Text(theme.name).tag(theme.id)
+                    Button { showingThemePicker = true } label: {
+                        HStack(spacing: 10) {
+                            Text(String(localized: "Theme"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            ThemeSwatches(theme: Theme.resolved(themeID))
+                            Text(Theme.resolved(themeID).name)
+                                .foregroundStyle(.secondary)
                         }
                     }
+                    .accessibilityIdentifier("settings.theme")
                     Picker(String(localized: "Default Currency"), selection: Binding(
                         get: { currencyCode },
                         set: { onCurrency($0) }
@@ -60,6 +64,11 @@ public struct SettingsView: View {
                     }
                 } header: {
                     SectionTitle(String(localized: "Appearance"))
+                }
+                .sheet(isPresented: $showingThemePicker) {
+                    ThemePickerSheet(selectedID: themeID) { id in
+                        onTheme(id)
+                    }
                 }
 
                 Section {
@@ -96,5 +105,63 @@ public struct SettingsView: View {
             .navigationTitle(String(localized: "Settings"))
         }
         .background(theme.background.ignoresSafeArea())
+    }
+}
+
+private struct ThemeSwatches: View {
+    let theme: Theme
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(theme.background)
+                .frame(width: 16, height: 16)
+                .overlay(Circle().strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
+            Circle()
+                .fill(theme.accent)
+                .frame(width: 16, height: 16)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct ThemePickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let selectedID: String
+    let onSelect: (String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List(Theme.all) { theme in
+                Button {
+                    onSelect(theme.id)
+                    dismiss()
+                } label: {
+                    HStack(spacing: 12) {
+                        ThemeSwatches(theme: theme)
+                        Text(theme.name)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if theme.id == selectedID {
+                            Image(systemName: "checkmark")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.tint)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.theme.\(theme.id)")
+            }
+            .navigationTitle(String(localized: "Theme"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Close")) { dismiss() }
+                }
+            }
+        }
     }
 }

@@ -72,6 +72,18 @@ public struct ShareStudioView: View {
                 }
                 .pickerStyle(.segmented)
 
+                // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
+                Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
+                    .font(.subheadline)
+                    .accessibilityIdentifier("share.hidePrice")
+
+                Picker(String(localized: "Format"), selection: $tall) {
+                    Text("3:4").tag(false)
+                    Text("9:16").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("share.format")
+
                 poster
                     .frame(width: tall ? 270 : 270, height: tall ? 480 : 360)
                     .overlay {
@@ -113,28 +125,21 @@ public struct ShareStudioView: View {
                                 }
                             }
                     )
-
-                Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
-                    .font(.subheadline)
-                    .accessibilityIdentifier("share.hidePrice")
-
-                Picker(String(localized: "Format"), selection: $tall) {
-                    Text("3:4").tag(false)
-                    Text("9:16").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("share.format")
-
-                Button { render() } label: {
-                    Label(String(localized: "Save Sharing Card"), systemImage: "square.and.arrow.down")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .foregroundStyle(theme.buttonText)
-                .accessibilityIdentifier("share.save")
             }
             .padding()
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button { render() } label: {
+                Label(String(localized: "Save Sharing Card"), systemImage: "square.and.arrow.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+            .foregroundStyle(theme.buttonText)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial)
+            .accessibilityIdentifier("share.save")
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
