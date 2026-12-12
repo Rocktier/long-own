@@ -716,6 +716,65 @@ def cmd_submit(api: ASC) -> int:
     return 0
 
 
+def cmd_testflight(api: ASC) -> int:
+    app_id = resolve_app(api)
+    builds = api.get(f"/apps/{app_id}/builds?limit=10&filter[expired]=false").get("data", [])
+    valid_builds = [b for b in builds if b["attributes"].get("processingState") == "VALID"]
+    valid_builds.sort(key=lambda b: int(b["attributes"].get("version") or "0"), reverse=True)
+    if not valid_builds:
+        print("没有可用的 VALID build")
+        return 1
+    latest = valid_builds[0]
+    latest_ver = latest["attributes"].get("version")
+    print(f"最新 VALID build: {latest_ver} (id={latest['id']})")
+
+    groups = api.get(f"/apps/{app_id}/betaGroups?limit=20").get("data", [])
+    print(f"找到 {len(groups)} 个 Beta 测试组：")
+    internal_groups = [g for g in groups if g["attributes"].get("isInternalGroup")]
+    for g in groups:
+        a = g["attributes"]
+        print(f"  - {a.get('name')} | internal={a.get('isInternalGroup')} | allBuilds={a.get('hasAccessToAllBuilds')}")
+
+    if not internal_groups:
+        created = api.request("POST", "/betaGroups", {
+            "data": {
+                "type": "betaGroups",
+                "attributes": {"name": "Internal Testers", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+                "relationships": {"app": {"data": {"type": "apps", "id": app_id}}},
+            }
+        }).get("data", {})
+        if created:
+            internal_groups = [created]
+            print(f"已创建内部测试组 {created['id']}")
+
+    for g in internal_groups:
+        gid = g["id"]
+        group_builds = api.get(f"/betaGroups/{gid}/builds?limit=10").get("data", [])
+        if any(b["id"] == latest["id"] for b in group_builds):
+            print(f"内部组 {g['attributes'].get('name')} 已包含 build {latest_ver}")
+        else:
+            api.request("POST", f"/betaGroups/{gid}/relationships/builds", {
+                "data": [{"type": "builds", "id": latest["id"]}]
+            })
+            print(f"已将 build {latest_ver} 分发至内部组 {g['attributes'].get('name')}")
+
+    # 只读查询沙盒测试账号数量与地区（public 仓库日志严禁打印邮箱）
+    try:
+        req = urllib.request.Request(
+            "https://api.appstoreconnect.apple.com/v2/sandboxTesters?limit=20",
+            headers={"Authorization": f"Bearer {api.token}"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            testers = json.load(resp).get("data", [])
+        print(f"账户下现有沙盒测试账号总数: {len(testers)}")
+        for idx, t in enumerate(testers, 1):
+            ta = t.get("attributes", {})
+            print(f"  - Sandbox #{idx}: territory={ta.get('territory')}")
+    except Exception as exc:
+        print(f"查询 sandboxTesters 跳过/受限: {exc}")
+    return 0
+
+
 def main() -> int:
     mode = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ASC_MODE", "inspect")).strip()
     if mode == "selfcheck":
@@ -730,6 +789,8 @@ def main() -> int:
         return cmd_screenshots(api)
     if mode == "submit":
         return cmd_submit(api)
+    if mode == "testflight":
+        return cmd_testflight(api)
     if mode == "all":
         code = cmd_prepare(api)
         if code:
