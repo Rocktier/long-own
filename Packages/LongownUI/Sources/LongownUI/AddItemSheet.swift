@@ -121,6 +121,9 @@ public struct AddItemSheet: View {
                 .padding()
             }
             .background(theme.background.ignoresSafeArea())
+            #if os(iOS)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
             .navigationTitle(String(localized: "New Item"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -136,6 +139,17 @@ public struct AddItemSheet: View {
                         .disabled(!canSubmit)
                         .accessibilityIdentifier("add.save")
                 }
+                #if os(iOS)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(String(localized: "Done")) {
+                        UIApplication.shared.sendAction(
+                            #selector(UIResponder.resignFirstResponder),
+                            to: nil, from: nil, for: nil
+                        )
+                    }
+                }
+                #endif
             }
         }
         .accessibilityIdentifier("add.item.sheet")
@@ -204,7 +218,7 @@ public struct AddItemSheet: View {
                         Text(type.rawValue.capitalized).tag(type)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

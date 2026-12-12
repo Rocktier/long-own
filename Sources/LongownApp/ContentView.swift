@@ -19,10 +19,7 @@ struct ContentView: View {
         TabView {
             tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
         }
-            .tint(theme.accent)
-            .environment(\.theme, theme)
-            .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
-            .preferredColorScheme(theme.appearance == .dark ? .dark : .light)
+            .applyTheme(theme)
             // 每个 sheet 只挂在一个 presenter 上：同一 presenter 同时只能存在一个 sheet，
             // 叠放会被 iOS 静默丢弃。编辑/分享挂在详情 sheet 内，付费挂在 Settings 与 Add sheet 内。
             .sheet(isPresented: $model.showingAdd) {
@@ -31,15 +28,18 @@ struct ContentView: View {
                     showingPaywall: $model.showingPaywall,
                     limitMessage: $model.limitMessage
                 )
+                .applyTheme(theme)
             }
             .sheet(item: $model.selectedItem) { item in
                 NavigationStack { detailSheet(item) }
+                    .applyTheme(theme)
                     .sheet(item: $model.editingItem) { editing in
                         addSheetContent(
                             editing: editing,
                             showingPaywall: $model.showingPaywall,
                             limitMessage: $model.limitMessage
                         )
+                        .applyTheme(theme)
                     }
                     .sheet(item: $model.shareTemplate) { template in
                         NavigationStack {
@@ -53,7 +53,11 @@ struct ContentView: View {
                                 onClose: { model.shareTemplate = nil }
                             )
                         }
-                        .sheet(item: $model.shareFile) { ShareLink(item: $0.url) }
+                        .applyTheme(theme)
+                        .sheet(item: $model.shareFile) {
+                            ShareLink(item: $0.url)
+                                .applyTheme(theme)
+                        }
                     }
                     .alert(String(localized: "Sold Price"), isPresented: Binding(
                         get: { sellItem != nil },
@@ -70,7 +74,10 @@ struct ContentView: View {
                         Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
                     }
             }
-            .sheet(item: $model.exportFile) { ShareLink(item: $0.url) }
+            .sheet(item: $model.exportFile) {
+                ShareLink(item: $0.url)
+                    .applyTheme(theme)
+            }
     }
 
     @ViewBuilder
@@ -120,6 +127,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: showingPaywall) {
             paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
+                .applyTheme(theme)
         }
         .tabItem {
             Label(String(localized: "Settings"), systemImage: "gearshape")
@@ -154,6 +162,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: showingPaywall) {
             paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
+                .applyTheme(theme)
         }
     }
 

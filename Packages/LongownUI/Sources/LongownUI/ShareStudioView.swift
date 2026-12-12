@@ -70,7 +70,7 @@ public struct ShareStudioView: View {
                 Picker(String(localized: "Template"), selection: $template) {
                     ForEach(ShareTemplate.allCases) { Text($0.title).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
 
                 // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
                 Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
@@ -85,7 +85,8 @@ public struct ShareStudioView: View {
                 .accessibilityIdentifier("share.format")
 
                 poster
-                    .frame(width: tall ? 270 : 270, height: tall ? 480 : 360)
+                    .aspectRatio(tall ? 9.0 / 16.0 : 3.0 / 4.0, contentMode: .fit)
+                    .frame(maxWidth: 340, maxHeight: tall ? 520 : 420)
                     .overlay {
                         // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
                         if !reduceMotion {
@@ -392,7 +393,7 @@ public struct ShareStudioView: View {
     }
 
     private func render() {
-        let size = CGSize(width: tall ? 1080 : 1080, height: tall ? 1440 : 1920)
+        let size = CGSize(width: 1080, height: tall ? 1920 : 1440)
         let renderer = ImageRenderer(content: poster.frame(width: size.width, height: size.height))
         guard let image = renderer.cgImage else { return }
         let data = NSMutableData()

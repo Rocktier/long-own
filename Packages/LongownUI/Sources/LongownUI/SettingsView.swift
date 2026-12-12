@@ -42,8 +42,7 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section {
                     Button { showingThemePicker = true } label: {
                         HStack(spacing: 10) {
@@ -69,6 +68,7 @@ public struct SettingsView: View {
                     ThemePickerSheet(selectedID: themeID) { id in
                         onTheme(id)
                     }
+                    .applyTheme(theme)
                 }
 
                 Section {
@@ -103,8 +103,8 @@ public struct SettingsView: View {
                 }
             }
             .navigationTitle(String(localized: "Settings"))
-        }
-        .background(theme.background.ignoresSafeArea())
+            .scrollContentBackground(.hidden)
+            .background(theme.background.ignoresSafeArea())
     }
 }
 
@@ -127,22 +127,23 @@ private struct ThemeSwatches: View {
 
 private struct ThemePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
     let selectedID: String
     let onSelect: (String) -> Void
 
     var body: some View {
         NavigationStack {
-            List(Theme.all) { theme in
+            List(Theme.all) { item in
                 Button {
-                    onSelect(theme.id)
+                    onSelect(item.id)
                     dismiss()
                 } label: {
                     HStack(spacing: 12) {
-                        ThemeSwatches(theme: theme)
-                        Text(theme.name)
+                        ThemeSwatches(theme: item)
+                        Text(item.name)
                             .foregroundStyle(.primary)
                         Spacer()
-                        if theme.id == selectedID {
+                        if item.id == selectedID {
                             Image(systemName: "checkmark")
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(.tint)
@@ -151,8 +152,10 @@ private struct ThemePickerSheet: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("settings.theme.\(theme.id)")
+                .accessibilityIdentifier("settings.theme.\(item.id)")
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.background.ignoresSafeArea())
             .navigationTitle(String(localized: "Theme"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

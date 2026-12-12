@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import LongownData
+import LongownUI
 
 @main
 struct LongownApp: App {
@@ -8,10 +9,12 @@ struct LongownApp: App {
     @State private var store = StoreManager()
     @State private var themeController = ThemeController()
     @State private var appModel: AppModel?
+    @Environment(\.colorScheme) private var systemScheme
     private let uiTestSeed = ProcessInfo.processInfo.arguments.contains("-uiTestSeed")
 
     var body: some Scene {
         WindowGroup {
+            let rootTheme = themeController.resolve(for: systemScheme)
             Group {
                 if let appModel {
                     ContentView()
@@ -23,6 +26,8 @@ struct LongownApp: App {
                     Text("Longown")
                 }
             }
+            .background(rootTheme.background.ignoresSafeArea())
+            .applyTheme(rootTheme)
             .task {
                 guard appModel == nil else { return }
                 let repository = SwiftDataItemRepository(modelContainer: container)

@@ -55,11 +55,13 @@ public struct CostRateText: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(String(text[..<(split?.lowerBound ?? text.endIndex)]))
                 .font(.system(size: size, weight: .semibold))
+                .minimumScaleFactor(0.55)
                 .contentTransition(.numericText(countsDown: true))
             if let split {
                 Text(String(text[split.lowerBound...]))
                     .font(.system(size: size * 0.7, weight: .semibold))
                     .opacity(0.75)
+                    .minimumScaleFactor(0.55)
                     .contentTransition(.numericText(countsDown: true))
             }
         }
