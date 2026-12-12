@@ -718,8 +718,11 @@ def cmd_submit(api: ASC) -> int:
 
 def cmd_testflight(api: ASC) -> int:
     app_id = resolve_app(api)
-    builds = api.get(f"/apps/{app_id}/builds?limit=10&filter[expired]=false").get("data", [])
-    valid_builds = [b for b in builds if b["attributes"].get("processingState") == "VALID"]
+    builds = api.get(f"/apps/{app_id}/builds?limit=10").get("data", [])
+    valid_builds = [
+        b for b in builds
+        if b["attributes"].get("processingState") == "VALID" and not b["attributes"].get("expired")
+    ]
     valid_builds.sort(key=lambda b: int(b["attributes"].get("version") or "0"), reverse=True)
     if not valid_builds:
         print("没有可用的 VALID build")
