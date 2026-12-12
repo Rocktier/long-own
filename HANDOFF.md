@@ -69,12 +69,14 @@
 >
 > Regulated industry / third-party material: not applicable.
 >
-> In-App Purchase: one non-consumable item, "Longown Pro" ($6.99 US base). It unlocks unlimited items, iCloud sync, and CSV / JSON / PDF export. The app itself is free.
+> In-App Purchase: one non-consumable item, "Longown Pro" ($6.99 US base). It raises the active-item limit from 10 to unlimited. CSV / JSON / PDF export and iCloud sync are available to every user in version 1.0; there is no subscription and no account. The app itself is free.
 >
 > The attached screen recording was captured on a physical iPhone running the latest iOS, starting from app launch and covering adding an item, viewing its cost decay, sharing a poster, and opening the Pro paywall.
 > ```
 >
 > **阻断项与到货排期**：物理设备录屏只能由用户提供；用户已购 **iPhone SE 2（预计后天到货）**，到货后升级至最新 iOS 26.x 走 TestFlight 安装 `build 1` 录屏即可解除阻断（并可顺带验收 4.7 寸小屏布局）。
+
+> **重提前必须处理（2026-12-12 审计）**：`PaywallView` 功能清单仍写着 Pro 解锁「iCloud sync / CSV and JSON export」，但 1.0 实际未门控这两项；商店描述 10 语同样如此。二选一：①改付费墙与商店文案为「Pro 仅解除 10 件上限」（需新 build）；②在 1.1 真正门控。未对齐前不要重提，避免 2.3.1 描述不符。
 
 ### Dispatch 5 · 1.1 商业化重塑、留存召回与盈利深化（⚠️ 等 1.0 过审 `READY_FOR_SALE` 后再开 `feature/v1.1-monetization` 分支）
 

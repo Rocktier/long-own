@@ -130,3 +130,8 @@
 
 1. 分支 `feat/v1.1-prep`：新增 `CostDecaySeries`（linear / squareRoot 采样）+ 6 条单测；`CoreTests 57/57` 通过。
 2. 只提供纯逻辑 API，`CostDecayChart` 尚未切换，main 行为未变；等 1.0 过审后随 1.1 正式接入。
+
+## Session: 2026-12-12（2.1 Notes 纠偏）
+
+1. HANDOFF Dispatch 6 回复草稿第 7 项改口：Pro 只解除 10 件活跃上限；CSV/JSON/PDF 导出与 iCloud 对 1.0 所有用户可用，不再声称 Pro 解锁。
+2. 新发现并登记：`PaywallView` 功能清单与 10 语商店描述仍写「Pro 解锁 iCloud/导出」，与 1.0 实际行为不符；重提前必须二选一（改文案需新 build，或 1.1 真正门控），否则有 2.3.1 风险。
