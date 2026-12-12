@@ -135,3 +135,16 @@
 
 1. HANDOFF Dispatch 6 回复草稿第 7 项改口：Pro 只解除 10 件活跃上限；CSV/JSON/PDF 导出与 iCloud 对 1.0 所有用户可用，不再声称 Pro 解锁。
 2. 新发现并登记：`PaywallView` 功能清单与 10 语商店描述仍写「Pro 解锁 iCloud/导出」，与 1.0 实际行为不符；重提前必须二选一（改文案需新 build，或 1.1 真正门控），否则有 2.3.1 风险。
+
+## Session: 2026-12-12（1.0 文案纠偏 · build 2）
+
+1. `fix/1.0-copy`（合入 master `e8ff4a2`）：`PaywallView` 移除「Private iCloud sync / CSV and JSON export」两条 Pro 权益；10 语商店描述改为「Pro 仅解除活跃上限，iCloud 与导出对所有人开放」。
+2. 本机：LongownUI 编译通过、本地化 10 语 113 条一致、ASC selfcheck 无缺失。
+3. build 2：release run `48926756836`（上传中）；TestFlight 内部组 `Internal Testers`（`e30b8a47`）已建，测试员 `danglei328@163.com` 已加入，等 build 2 VALID 后挂组。
+4. IAP 本地化描述在 `READY_TO_SUBMIT` 状态被锁，PATCH 返回 409；重提前需网页修正或新 IAP 版本。
+
+## Session: 2026-12-12（build 2 VALID · TestFlight 就绪）
+
+1. `build 2 | VALID`（`fdeaff4f`，release `48926756836`）；已挂 `Internal Testers` 组，`danglei328@163.com` 状态 `INVITED`。
+2. 付费墙与 10 语商店描述已按「Pro 只解除 10 件上限」修正；IAP 本地化仍被 ASC 锁定，重提前需网页改。
+3. 下一步：SE 2 接受三款 TestFlight 邀请 → RealWuhan 5.6 遮挡检查 / Longown 2.1 录屏 / Deeplog 1.6 四项。

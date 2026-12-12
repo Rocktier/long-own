@@ -76,7 +76,7 @@
 >
 > **阻断项与到货排期**：物理设备录屏只能由用户提供；用户已购 **iPhone SE 2（预计后天到货）**，到货后升级至最新 iOS 26.x 走 TestFlight 安装 `build 1` 录屏即可解除阻断（并可顺带验收 4.7 寸小屏布局）。
 
-> **重提前必须处理（2026-12-12 审计）**：`PaywallView` 功能清单仍写着 Pro 解锁「iCloud sync / CSV and JSON export」，但 1.0 实际未门控这两项；商店描述 10 语同样如此。二选一：①改付费墙与商店文案为「Pro 仅解除 10 件上限」（需新 build）；②在 1.1 真正门控。未对齐前不要重提，避免 2.3.1 描述不符。
+> **重提前必须处理（2026-12-12 审计）**：原 `PaywallView` 与 10 语商店描述把 iCloud/导出写成 Pro 权益；已按方案①修正（`fix/1.0-copy`，`e8ff4a2`）：付费墙只保留「Unlimited active items / One-time purchase」，商店描述改为 Pro 仅解除活跃上限、导出与 iCloud 对所有人开放。build 2 为此版本。IAP 本地化描述仍被 ASC 锁在旧文案，重提前需修正。
 
 ### Dispatch 5 · 1.1 商业化重塑、留存召回与盈利深化（⚠️ 等 1.0 过审 `READY_FOR_SALE` 后再开 `feature/v1.1-monetization` 分支）
 
@@ -112,6 +112,12 @@
 
 ## 3. Execution Receipt（执行 Agent 完成任务后必填）
 
+### 2026-12-12 · build 2 文案纠偏与 TestFlight
+
+- `fix/1.0-copy` → master `e8ff4a2`：付费墙只保留「Unlimited active items / One-time purchase」；10 语商店描述改为 Pro 仅解除活跃上限，iCloud/导出对所有人开放。
+- build 2：release `48926756836` ✅，`build 2 | VALID`（`fdeaff4f`）；已挂 TestFlight 内部组 `Internal Testers`（`e30b8a47`），测试员 `danglei328@163.com` `INVITED`。
+- 待办：IAP 本地化描述在 ASC 被锁，重提前需网页修正。
+
 ### 2026-12-10 · 1.0 拒审（Guideline 2.1 – Information Needed）
 
 - Last Task: 读取 Resolution Center 原文并回写拒审原因、处理步骤与英文回复草稿
@@ -126,7 +132,7 @@
 - Verified: release `48302552120` ✅；**`build 1 | VALID | expired=False`**；`asc-release` 本地脚本 prepare/screenshots/submit 全成功
 - ASC 关键 ID: 版本 `1d0407d4`；截图集 `b6108a8b`（10 张 `COMPLETE`）；IAP `6844371362`（`MISSING_METADATA` → `WAITING_FOR_REVIEW`）；合并提交单 `84cf3be9`；首次提交单 `bae8ccb3` 已 `COMPLETE`（撤回）
 - 配置: 主分类 `PRODUCTIVITY`；版权 `© 2026 Rocktier`；内容版权 `DOES_NOT_USE_THIRD_PARTY_CONTENT`；免费价格 schedule；年龄分级全 NONE；App 隐私「不收集数据」已发布；隐私 URL `/privacy/longown`（11 语）；IAP $6.99 + 11 语本地化 + 174 区可用性
-- 已知遗留: en-US `whatsNew` 被 ASC 锁定为 0（首版允许）；IAP 东南亚 PPP 未细分（当前美区基准自动换算）；`/privacy/longown` 页面已由用户在官网部署（200）
+- 已知遗留: en-US `whatsNew` 被 ASC 锁定为 0（首版允许）；IAP 东南亚 PPP 未细分（当前美区基准自动换算）；`/privacy/longown` 页面已由用户在官网部署（200）；IAP 本地化在 `READY_TO_SUBMIT` 状态被 ASC 锁定，描述暂时仍是旧文案，重提前需在网页或新 IAP 版本修正
 - 隐私政策交付: 官网 agent 用 `/Users/danglei/Downloads/longown-privacy-policy.md`；口径是「新增页 + 在总页加一行」，不改写 `/privacy`
 
 ### 2026-12-09 · 暗色修复复验 + App Icon + Secrets + 合并 + 签名体检
