@@ -87,6 +87,7 @@ public struct ShareStudioView: View {
                 poster
                     .aspectRatio(tall ? 9.0 / 16.0 : 3.0 / 4.0, contentMode: .fit)
                     .frame(maxWidth: 340, maxHeight: tall ? 520 : 420)
+                    .clipped()
                     .overlay {
                         // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
                         if !reduceMotion {
@@ -191,10 +192,12 @@ public struct ShareStudioView: View {
 
     private func fullBleedPoster(item: OwnedItem, cgImage: CGImage) -> some View {
         ZStack(alignment: .bottomLeading) {
-            Image(decorative: cgImage, scale: 1)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Color.clear
+                .background {
+                    Image(decorative: cgImage, scale: 1)
+                        .resizable()
+                        .scaledToFill()
+                }
                 .clipped()
             LinearGradient(
                 colors: [.clear, .black.opacity(0.15), .black.opacity(0.85)],
@@ -227,6 +230,7 @@ public struct ShareStudioView: View {
             .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .clipped()
         .background(theme.background)
     }
 
