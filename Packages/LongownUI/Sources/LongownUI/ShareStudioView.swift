@@ -32,6 +32,7 @@ public struct ShareStudioView: View {
     private let currencyCode: String
     private let photos: [UUID: Data]
     private let onExport: (Data) -> Void
+    private let initialItemId: UUID?
     /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 在 toolbar 点击下可能不生效，由宿主直接清绑定。
     private let onClose: (() -> Void)?
 
@@ -47,6 +48,7 @@ public struct ShareStudioView: View {
         currencyCode: String,
         photos: [UUID: Data] = [:],
         initialTemplate: ShareTemplate = .singleItem,
+        initialItemId: UUID? = nil,
         onExport: @escaping (Data) -> Void,
         onClose: (() -> Void)? = nil
     ) {
@@ -55,12 +57,16 @@ public struct ShareStudioView: View {
         self.currencyCode = currencyCode
         self.photos = photos
         self._template = State(initialValue: initialTemplate)
+        self.initialItemId = initialItemId
         self.onExport = onExport
         self.onClose = onClose
     }
 
     private var featured: OwnedItem? {
-        items.filter { $0.status == .active }
+        if let initialItemId, let chosen = items.first(where: { $0.id == initialItemId }) {
+            return chosen
+        }
+        return items.filter { $0.status == .active }
             .max { OwnershipEngine.daysHeld(of: $0) < OwnershipEngine.daysHeld(of: $1) }
     }
 
@@ -207,7 +213,7 @@ public struct ShareStudioView: View {
                     .lineLimit(2)
                 CostRateText(
                     rate: OwnershipEngine.effectiveCost(of: item),
-                    currencyCode: currencyCode,
+                    currencyCode: item.currencyCode,
                     style: .system(size: 38, weight: .bold),
                     size: 38
                 )
@@ -215,7 +221,7 @@ public struct ShareStudioView: View {
                     .font(.caption)
                     .opacity(0.8)
                 if !hidePrice {
-                    Text(CurrencyFormat.string(item.price, code: currencyCode))
+                    Text(CurrencyFormat.string(item.price, code: item.currencyCode))
                         .font(.caption)
                         .opacity(0.7)
                         .monospacedDigit()

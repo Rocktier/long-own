@@ -49,6 +49,7 @@ struct ContentView: View {
                                 currencyCode: model.currencyCode,
                                 photos: model.photos,
                                 initialTemplate: template,
+                                initialItemId: model.selectedItem?.id,
                                 onExport: { model.saveShareImage($0) },
                                 onClose: { model.shareTemplate = nil }
                             )

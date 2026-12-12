@@ -252,4 +252,22 @@ do {
     )
 }
 
+do {
+    print("[ResaleSimulator]")
+    let cal = utcCalendar
+    let start = cal.startOfDay(for: Date())
+    let now = cal.date(byAdding: .day, value: 9, to: start)! // 10 days held
+    let item = OwnedItem(
+        id: UUID(),
+        name: "Camera",
+        price: 1000,
+        currencyCode: "USD",
+        purchasedAt: start
+    )
+    let half = OwnershipEngine.simulatedNetDailyCost(of: item, estimatedResale: 400, at: now, calendar: cal)
+    TestRunner.check(abs(half - 60) < 1e-9, "转手抵扣后净日均 = (1000-400)/10")
+    let over = OwnershipEngine.simulatedNetDailyCost(of: item, estimatedResale: 1200, at: now, calendar: cal)
+    TestRunner.check(abs(over - 0) < 1e-9, "转手价高于原价时钳制为 0")
+}
+
 TestRunner.finish()
